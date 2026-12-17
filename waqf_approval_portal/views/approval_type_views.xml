@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ══════════ القائمة ══════════ -->
+    <record id="view_wap_type_list" model="ir.ui.view">
+        <field name="name">wap.approval.type.list</field>
+        <field name="model">wap.approval.type</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="icon" string=" "/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="parent_id" string="العائلة"/>
+                <field name="program"/>
+                <field name="require_waqf_approval" widget="boolean_toggle"
+                       string="يحتاج اعتماد الوقف"/>
+                <field name="sla_days"/>
+                <field name="min_files"/>
+                <field name="max_revisions"/>
+                <field name="request_count" string="الطلبات"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══════════ النموذج ══════════ -->
+    <record id="view_wap_type_form" model="ir.ui.view">
+        <field name="name">wap.approval.type.form</field>
+        <field name="model">wap.approval.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_requests" type="object" class="oe_stat_button"
+                                icon="fa-files-o">
+                            <field name="request_count" widget="statinfo" string="الطلبات"/>
+                        </button>
+                        <button name="action_open_late" type="object" class="oe_stat_button"
+                                icon="fa-clock-o" invisible="late_count == 0">
+                            <field name="late_count" widget="statinfo" string="متأخر"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="مؤرشف" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="مثال: بدء أمر العمل"/></h1>
+                    </div>
+                    <group>
+                        <group string="التعريف">
+                            <field name="code"/>
+                            <field name="parent_id"
+                                   placeholder="فارغ = هذا السجل عائلة رئيسية"/>
+                            <field name="is_leaf" invisible="1"/>
+                            <field name="program"/>
+                            <field name="sequence"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="المظهر في البوابتين">
+                            <field name="icon"/>
+                            <field name="color" widget="color"/>
+                        </group>
+                    </group>
+
+                    <group invisible="not is_leaf">
+                        <group string="مسار الاعتماد">
+                            <field name="require_waqf_approval"/>
+                            <field name="sla_days"/>
+                            <field name="max_revisions"/>
+                        </group>
+                        <group string="شروط المرفقات">
+                            <field name="min_files"/>
+                            <field name="max_file_mb"/>
+                            <field name="allowed_ext"
+                                   placeholder="pdf,dwg,jpg  (فارغ = الكل)"/>
+                        </group>
+                    </group>
+
+                    <group string="تعليمات للمقاول" invisible="not is_leaf">
+                        <field name="instructions" nolabel="1"
+                               placeholder="تظهر للمقاول عند اختيار هذا النوع..."/>
+                    </group>
+
+                    <notebook invisible="is_leaf">
+                        <page string="الأنواع التابعة" name="children">
+                            <field name="child_ids" context="{'default_parent_id': id}">
+                                <list>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="icon" string=" "/>
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="require_waqf_approval" widget="boolean_toggle"/>
+                                    <field name="sla_days"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══════════ البحث ══════════ -->
+    <record id="view_wap_type_search" model="ir.ui.view">
+        <field name="name">wap.approval.type.search</field>
+        <field name="model">wap.approval.type</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <filter name="leaf" string="الأنواع الطرفية" domain="[('is_leaf', '=', True)]"/>
+                <filter name="waqf" string="تحتاج اعتماد الوقف" domain="[('require_waqf_approval', '=', True)]"/>
+                <filter name="archived" string="مؤرشف" domain="[('active', '=', False)]"/>
+                <filter name="g_family" string="العائلة" context="{'group_by': 'parent_id'}"/>
+                <filter name="g_program" string="البرنامج" context="{'group_by': 'program'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══════════ كانبان: لوحة المتابعة حسب نوع الاعتماد ══════════ -->
+    <record id="view_wap_type_kanban" model="ir.ui.view">
+        <field name="name">wap.approval.type.kanban</field>
+        <field name="model">wap.approval.type</field>
+        <field name="arch" type="xml">
+            <kanban class="o_kanban_dashboard" group_create="false" group_delete="false"
+                    group_edit="false" records_draggable="false" create="false"
+                    sample="1">
+                <field name="icon"/>
+                <field name="color"/>
+                <field name="pending_count"/>
+                <field name="late_count"/>
+                <field name="request_count"/>
+                <field name="require_waqf_approval"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="fs-1 lh-1"><field name="icon"/></div>
+                            <div class="flex-grow-1">
+                                <field name="name" class="fw-bold fs-4 d-block"/>
+                                <span class="text-muted small"><field name="code"/></span>
+                                <span t-if="record.require_waqf_approval.raw_value"
+                                      class="badge text-bg-info ms-1">+ الوقف</span>
+                            </div>
+                            <div class="text-end">
+                                <div class="fs-2 fw-bold"><field name="request_count"/></div>
+                                <div class="text-muted small">طلب</div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <span class="badge text-bg-warning">قيد المراجعة <field name="pending_count"/></span>
+                            <span class="badge text-bg-success">معتمد <field name="approved_count"/></span>
+                            <span class="badge text-bg-secondary">مُعاد <field name="returned_count"/></span>
+                            <span class="badge text-bg-danger">مرفوض <field name="rejected_count"/></span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="object" name="action_open_requests"
+                                    class="btn btn-primary btn-sm">فتح الطلبات</button>
+                            <button type="object" name="action_open_late"
+                                    t-if="record.late_count.raw_value &gt; 0"
+                                    class="btn btn-danger btn-sm">
+                                متأخر (<field name="late_count"/>)
+                            </button>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ══════════ الإجراءات ══════════ -->
+    <record id="action_wap_dashboard" model="ir.actions.act_window">
+        <field name="name">لوحة المتابعة</field>
+        <field name="res_model">wap.approval.type</field>
+        <field name="view_mode">kanban</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'kanban', 'view_id': ref('view_wap_type_kanban')})]"/>
+        <field name="domain">[('is_leaf', '=', True)]</field>
+        <field name="context">{'group_by': 'parent_id'}</field>
+    </record>
+
+    <record id="action_wap_type" model="ir.actions.act_window">
+        <field name="name">أنواع الاعتماد</field>
+        <field name="res_model">wap.approval.type</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_g_family': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">أضف أول نوع اعتماد</p>
+            <p>حدّد لكل نوع هل يحتاج اعتماد الوقف، ومهلة الاستشاري، وشروط المرفقات.</p>
+        </field>
+    </record>
+
+</odoo>

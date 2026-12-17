@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- روابط فتح البوابات -->
+    <record id="action_wap_open_contractor" model="ir.actions.act_url">
+        <field name="name">بوابة المقاول</field>
+        <field name="url">/wap/contractor</field>
+        <field name="target">new</field>
+    </record>
+    <record id="action_wap_open_consultant" model="ir.actions.act_url">
+        <field name="name">بوابة الاستشاري</field>
+        <field name="url">/wap/consultant</field>
+        <field name="target">new</field>
+    </record>
+    <record id="action_wap_open_waqf" model="ir.actions.act_url">
+        <field name="name">بوابة الوقف</field>
+        <field name="url">/wap/waqf</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_wap_root" name="بوابة الاعتمادات" sequence="55"
+              web_icon="waqf_approval_portal,static/description/icon.svg"
+              groups="group_wap_contractor,group_wap_consultant,group_wap_waqf,base.group_system"/>
+
+    <menuitem id="menu_wap_dashboard" name="لوحة المتابعة" parent="menu_wap_root"
+              action="action_wap_dashboard" sequence="10"/>
+    <menuitem id="menu_wap_requests" name="طلبات الاعتماد" parent="menu_wap_root"
+              action="action_wap_request" sequence="20"/>
+    <menuitem id="menu_wap_report" name="التحليل" parent="menu_wap_root"
+              action="action_wap_report" sequence="30"
+              groups="group_wap_consultant,group_wap_waqf,base.group_system"/>
+
+    <menuitem id="menu_wap_portals" name="فتح البوابات" parent="menu_wap_root" sequence="40"/>
+    <menuitem id="menu_wap_portal_contractor" name="بوابة المقاول" parent="menu_wap_portals"
+              action="action_wap_open_contractor" sequence="10"
+              groups="group_wap_contractor,base.group_system"/>
+    <menuitem id="menu_wap_portal_consultant" name="بوابة الاستشاري" parent="menu_wap_portals"
+              action="action_wap_open_consultant" sequence="20"
+              groups="group_wap_consultant,base.group_system"/>
+    <menuitem id="menu_wap_portal_waqf" name="بوابة الوقف" parent="menu_wap_portals"
+              action="action_wap_open_waqf" sequence="30"
+              groups="group_wap_waqf,base.group_system"/>
+
+    <menuitem id="menu_wap_config" name="الإعدادات" parent="menu_wap_root" sequence="90"
+              groups="group_wap_waqf,base.group_system"/>
+    <menuitem id="menu_wap_config_types" name="أنواع الاعتماد" parent="menu_wap_config"
+              action="action_wap_type" sequence="10"/>
+    <menuitem id="menu_wap_config_parties" name="الجهات والتكليفات" parent="menu_wap_config"
+              action="action_wap_party" sequence="20"/>
+
+</odoo>

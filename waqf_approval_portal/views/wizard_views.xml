@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_wap_decision_wizard" model="ir.ui.view">
+        <field name="name">wap.decision.wizard.form</field>
+        <field name="model">wap.decision.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="mode" invisible="1"/>
+                <group>
+                    <field name="request_id"/>
+                    <field name="grade" invisible="mode != 'consultant'"
+                           required="mode == 'consultant'" widget="radio"/>
+                    <field name="decision" invisible="mode != 'waqf'"
+                           required="mode == 'waqf'" widget="radio"/>
+                    <field name="notes" placeholder="الملاحظات — مطلوبة لكل المستويات عدا A وعند الإعادة أو الرفض"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="تأكيد القرار"
+                            class="btn-primary" data-hotkey="q"/>
+                    <button string="إلغاء" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

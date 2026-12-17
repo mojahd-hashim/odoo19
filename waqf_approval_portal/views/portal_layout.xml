@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════════
+         الهيكل العام — مستقل تماماً (لا يعتمد على موقع الويب ولا على قوالب المديولات الأخرى)
+         المقاول: شريط علوي دافئ    |    الاستشاري والوقف: شريط جانبي
+         ════════════════════════════════════════════════════════════ -->
+    <template id="wap_layout" name="بوابة الاعتمادات — الهيكل" inherit_id="web.layout" primary="True">
+        <xpath expr="//html" position="attributes">
+            <attribute name="lang">ar</attribute>
+            <attribute name="dir">rtl</attribute>
+        </xpath>
+        <xpath expr="//body" position="attributes">
+            <attribute name="t-att-class">'wp-body'</attribute>
+        </xpath>
+        <xpath expr="//title" position="replace">
+            <title t-out="(title or 'بوابة الاعتمادات') + ' | الوقف'"/>
+        </xpath>
+        <xpath expr="//link[@rel='shortcut icon']" position="replace">
+            <link rel="icon" type="image/svg+xml" href="/waqf_approval_portal/static/description/icon.svg"/>
+            <meta name="viewport" content="width=device-width, initial-scale=1"/>
+            <link rel="stylesheet" t-attf-href="/waqf_approval_portal/static/src/css/wap_portal.css?v={{asset_v}}"/>
+            <script defer="defer" t-attf-src="/waqf_approval_portal/static/src/js/wap_portal.js?v={{asset_v}}"></script>
+        </xpath>
+        <xpath expr="//t[@t-out='0']" position="replace">
+
+            <!-- ── شاشات بدون هوية بوابة (المدخل) ── -->
+            <div t-if="bare" class="wp-root" data-portal="consultant">
+                <t t-out="0"/>
+            </div>
+
+            <!-- ── البوابات ── -->
+            <div t-if="not bare" class="wp-root" t-att-data-portal="portal">
+
+                <div class="wp-toast" t-if="flash">
+                    <div t-att-class="'err' if flash['kind'] == 'err' else ''">
+                        <span t-out="('✅ ' if flash['kind'] == 'ok' else '⚠️ ') + flash['text']"/>
+                        <button type="button" aria-label="إغلاق">✕</button>
+                    </div>
+                </div>
+
+                <!-- المقاول: شريط علوي -->
+                <t t-if="portal == 'contractor'">
+                    <header class="wp-top">
+                        <div class="wp-top-in">
+                            <a class="wp-brand" href="/wap/contractor">
+                                <span class="wp-mark" t-out="P['icon']"/>
+                                <span class="wp-brand-t"><b t-out="P['title']"/><span>اعتمادات التأهيل والتطوير</span></span>
+                            </a>
+                            <nav class="wp-nav">
+                                <a href="/wap/contractor" t-att-class="'on' if nav == 'dashboard' else ''">لوحة المتابعة</a>
+                                <a href="/wap/contractor/requests" t-att-class="'on' if nav == 'requests' else ''">طلباتي</a>
+                                <a href="/wap/contractor/requests?state=action" t-att-class="'on' if nav == 'action' else ''">
+                                    تحتاج إجراءً
+                                    <b t-if="action_count" class="wp-num" style="background:var(--accent);color:var(--hero-1);border-radius:99px;padding:0 8px;font-size:12px;margin-inline-start:4px" t-out="action_count"/>
+                                </a>
+                                <a href="/wap/contractor/new" t-att-class="'on' if nav == 'new' else ''">＋ طلب جديد</a>
+                            </nav>
+                            <div class="wp-user">
+                                <t t-call="waqf_approval_portal.wap_switcher"/>
+                                <span class="wp-av" t-out="(me.name or '?')[:1]"/>
+                                <div><span t-out="me.name"/><small>مقاول</small></div>
+                                <a class="wp-out" href="/web/session/logout?redirect=/wap">خروج</a>
+                            </div>
+                        </div>
+                    </header>
+                    <main class="wp-main"><t t-out="0"/></main>
+                </t>
+
+                <!-- الاستشاري والوقف: شريط جانبي -->
+                <div t-else="" class="wp-shell-side">
+                    <aside class="wp-side">
+                        <a class="wp-brand" t-attf-href="/wap/#{portal}">
+                            <span class="wp-mark" t-out="P['icon']"/>
+                            <span class="wp-brand-t"><b t-out="P['title']"/><span>اعتمادات التأهيل والتطوير</span></span>
+                        </a>
+                        <nav class="wp-side-nav">
+                            <a t-attf-href="/wap/#{portal}" t-att-class="'on' if nav == 'dashboard' else ''">
+                                <span class="ic">📊</span> <t t-out="'غرفة المراجعة' if portal == 'consultant' else 'مكتب الاعتماد'"/>
+                            </a>
+                            <a t-attf-href="/wap/#{portal}/requests?state=action" t-att-class="'on' if nav == 'action' else ''">
+                                <span class="ic">⏳</span> <t t-out="'بانتظار قرارك'"/>
+                                <b class="cnt wp-num" t-if="action_count" t-out="action_count"/>
+                            </a>
+                            <a t-attf-href="/wap/#{portal}/requests" t-att-class="'on' if nav == 'requests' else ''">
+                                <span class="ic">🗂️</span> كل الطلبات
+                            </a>
+                            <a t-attf-href="/wap/#{portal}/requests?state=late" t-att-class="'on' if nav == 'late' else ''">
+                                <span class="ic">🚨</span> المتأخرة
+                            </a>
+                        </nav>
+                        <div class="wp-side-foot">
+                            <div class="wp-user">
+                                <span class="wp-av" t-out="(me.name or '?')[:1]"/>
+                                <div><span t-out="me.name"/><small t-out="P['short']"/></div>
+                            </div>
+                            <div class="wp-row-flex wp-wrap">
+                                <t t-call="waqf_approval_portal.wap_switcher"/>
+                                <a class="wp-out" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.3);font-size:12.5px" href="/web/session/logout?redirect=/wap">خروج</a>
+                            </div>
+                        </div>
+                    </aside>
+                    <main class="wp-side-main"><t t-out="0"/></main>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- مبدّل البوابات (يظهر فقط لمن لديه أكثر من دور) -->
+    <template id="wap_switcher" name="مبدّل البوابات">
+        <details class="wp-switch" t-if="len(my_portals) &gt; 1">
+            <summary>⇄ تبديل البوابة</summary>
+            <div class="wp-menu">
+                <a t-foreach="my_portals" t-as="mp" t-attf-href="/wap/#{mp['key']}">
+                    <t t-out="mp['icon']"/> <t t-out="mp['title']"/>
+                </a>
+            </div>
+        </details>
+    </template>
+
+    <!-- ════════ المدخل: اختيار البوابة ════════ -->
+    <template id="wap_chooser" name="اختيار البوابة">
+        <t t-call="waqf_approval_portal.wap_layout">
+            <t t-set="bare" t-value="True"/>
+            <t t-set="title" t-value="'اختر بوابتك'"/>
+            <div class="wp-center">
+                <div class="wp-choose">
+                    <h1 class="wp-up">أهلاً <t t-out="me.name"/> 👋</h1>
+                    <p class="wp-up" style="--i:1">لديك أكثر من دور في نظام الاعتمادات — اختر البوابة التي تريد العمل عليها</p>
+                    <div class="wp-pgrid">
+                        <a t-foreach="my_portals" t-as="mp" t-attf-href="/wap/#{mp['key']}"
+                           class="wp-pc wp-up" t-att-data-portal="mp['key']" t-attf-style="--i:#{mp_index + 2}">
+                            <span class="big" t-out="mp['icon']"/>
+                            <h2 t-out="mp['title']"/>
+                            <p t-out="mp['tagline']"/>
+                            <span class="go">ادخل ←</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="wap_no_access" name="لا توجد صلاحية">
+        <t t-call="waqf_approval_portal.wap_layout">
+            <t t-set="bare" t-value="True"/>
+            <t t-set="title" t-value="'لا توجد صلاحية'"/>
+            <div class="wp-center">
+                <div class="wp-card" style="max-width:520px;text-align:center">
+                    <div class="wp-empty">
+                        <div class="ic">🔒</div>
+                        <b>حسابك غير مفعّل على بوابة الاعتمادات</b>
+                        <p>تواصل مع مدير النظام لإضافتك إلى جهة (مقاول / استشاري) ومنحك الصلاحية المناسبة.</p>
+                        <a class="wp-btn primary" href="/web/session/logout?redirect=/wap">تسجيل الخروج</a>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- ════════ مكوّنات مشتركة ════════ -->
+
+    <!-- ختم المستوى: params g (A/B/C/D), cls (sm|xl|'') -->
+    <template id="wap_seal" name="ختم المستوى">
+        <span t-attf-class="wp-seal #{cls or ''}" t-attf-style="--c:#{GRADE_INFO[g]['color']}"
+              t-att-title="'المستوى %s — %s' % (g, GRADE_INFO[g]['title'])" t-out="g"/>
+    </template>
+
+    <!-- مؤشر أداء: params v, l, s, c, href, alert -->
+    <template id="wap_kpi" name="مؤشر أداء">
+        <a t-att-href="href or '#'" t-attf-class="wp-kpi wp-up #{'alert' if alert else ''}"
+           t-attf-style="--c:#{c or 'var(--brand-2)'};--i:#{idx or 0}">
+            <div class="v" t-att-data-count="v"><t t-out="v"/></div>
+            <div class="l" t-out="l"/>
+            <div class="s" t-if="s" t-out="s"/>
+        </a>
+    </template>
+
+    <!-- بطاقة نوع اعتماد: params tc (dict), idx -->
+    <template id="wap_type_card" name="بطاقة نوع اعتماد">
+        <a t-attf-href="/wap/#{portal}/requests?type_id=#{tc['type'].id}" class="wp-type wp-up"
+           t-attf-style="--c:#{tc['type'].color or '#237292'};--i:#{idx or 0}">
+            <div class="wp-type-h">
+                <span class="wp-type-ic" t-out="tc['type'].icon or '📄'"/>
+                <div>
+                    <div class="wp-type-n" t-out="tc['type'].name"/>
+                    <div class="wp-type-tags">
+                        <span class="wp-tag waqf" t-if="tc['type'].require_waqf_approval">+ اعتماد الوقف</span>
+                        <span class="wp-tag" t-if="tc['type'].program != 'both'" t-out="PROGRAM_LABELS.get(tc['type'].program)"/>
+                        <span class="wp-tag late" t-if="tc['late']">⏰ متأخر <t t-out="tc['late']"/></span>
+                    </div>
+                </div>
+                <div class="wp-type-total"><b class="wp-num" t-out="tc['total']"/><span>طلب</span></div>
+            </div>
+            <div class="wp-bar" t-att-title="'%d طلب' % tc['total']">
+                <i t-foreach="tc['segments']" t-as="sg" t-attf-class="seg-#{sg['key']}" t-attf-style="width:#{sg['pct']}%"/>
+            </div>
+            <div class="wp-legend">
+                <span class="p">قيد المراجعة <b t-out="tc['pending']"/></span>
+                <span class="a">معتمد <b t-out="tc['approved']"/></span>
+                <span class="r" t-if="tc['returned']">مُعاد <b t-out="tc['returned']"/></span>
+                <span class="x" t-if="tc['rejected']">مرفوض <b t-out="tc['rejected']"/></span>
+            </div>
+            <div class="wp-type-act" t-if="portal == 'contractor'">
+                <span class="wp-btn sm primary" t-attf-data-href="/wap/contractor/new?type_id=#{tc['type'].id}"
+                      onclick="event.preventDefault();event.stopPropagation();window.location=this.getAttribute('data-href')">＋ طلب جديد</span>
+            </div>
+        </a>
+    </template>
+
+    <!-- كل العائلات بأنواعها: param data -->
+    <template id="wap_families" name="لوحة الأنواع حسب العائلة">
+        <div class="wp-family" t-foreach="data['families']" t-as="fm">
+            <div class="wp-fam-h" t-attf-style="--c:#{fm['family'].color or '#237292'}">
+                <span class="wp-fam-ic" t-out="fm['family'].icon or '📁'"/>
+                <div>
+                    <h3 t-out="fm['family'].name"/>
+                    <div class="meta">
+                        <t t-out="len(fm['types'])"/> نوع ·
+                        <t t-out="fm['total']"/> طلب ·
+                        <t t-out="fm['pending']"/> قيد المراجعة
+                        <t t-if="fm['late']"> · <b style="color:var(--bad)"><t t-out="fm['late']"/> متأخر</b></t>
+                    </div>
+                </div>
+            </div>
+            <div class="wp-typegrid">
+                <t t-foreach="fm['types']" t-as="tc">
+                    <t t-call="waqf_approval_portal.wap_type_card">
+                        <t t-set="idx" t-value="tc_index"/>
+                    </t>
+                </t>
+            </div>
+        </div>
+        <div class="wp-empty" t-if="not data['families']">
+            <div class="ic">🗃️</div><b>لا توجد أنواع اعتماد مُعرّفة بعد</b>
+            <p>يضيفها مسؤول النظام من الإعدادات.</p>
+        </div>
+    </template>
+
+    <!-- صف طلب: params r -->
+    <template id="wap_req_row" name="صف طلب">
+        <a t-attf-href="/wap/#{portal}/request/#{r.id}" class="wp-req wp-up"
+           t-attf-style="--c:#{r.type_id.color or '#888'};--i:#{idx or 0}">
+            <div class="wp-req-ic" t-out="r.type_id.icon or '📄'"/>
+            <div style="min-width:0">
+                <div class="wp-req-t" t-out="r.title"/>
+                <div class="wp-req-m">
+                    <span class="ref" t-out="r.name"/>
+                    <span>🕌 <t t-out="r.mosque_id.name"/></span>
+                    <span t-out="r.type_id.name"/>
+                    <span t-if="r.revision">R<t t-out="r.revision"/></span>
+                    <span t-if="r.file_count">📎 <t t-out="r.file_count"/></span>
+                    <span t-if="portal != 'contractor' and r.contractor_party_id">🏗️ <t t-out="r.contractor_party_id.name"/></span>
+                    <span t-out="r.create_date.strftime('%Y/%m/%d')"/>
+                </div>
+            </div>
+            <div class="wp-req-end">
+                <t t-if="r.state in ('submitted', 'waqf_review') and r.deadline">
+                    <span t-attf-class="wp-sla #{'late' if r.is_late else ('soon' if r.sla_hours_left &lt; 24 else '')}">
+                        <t t-if="r.is_late">⏰ متأخر</t>
+                        <t t-elif="r.sla_hours_left &lt; 24">⏳ أقل من يوم</t>
+                        <t t-else="">⏳ <t t-out="r.sla_hours_left // 24"/> يوم</t>
+                    </span>
+                </t>
+                <t t-if="r.consultant_grade">
+                    <t t-call="waqf_approval_portal.wap_seal">
+                        <t t-set="g" t-value="r.consultant_grade"/>
+                        <t t-set="cls" t-value="'sm'"/>
+                    </t>
+                </t>
+                <span t-attf-class="wp-pill st-#{r.state}" t-out="STATE_LABELS.get(r.state)"/>
+            </div>
+        </a>
+    </template>
+
+</odoo>

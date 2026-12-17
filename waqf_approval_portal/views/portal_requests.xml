@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════════════════════════════════════════════════════════
+         قائمة الطلبات (مشتركة بين البوابات الثلاث بسمات مختلفة)
+         ════════════════════════════════════════════════════════════ -->
+    <template id="wap_requests" name="قائمة الطلبات">
+        <t t-call="waqf_approval_portal.wap_layout">
+            <t t-set="title" t-value="'الطلبات'"/>
+
+            <div class="wp-row-flex wp-wrap wp-up" style="margin-bottom:18px">
+                <div class="wp-grow">
+                    <h1 style="font-size:28px">
+                        <t t-if="portal == 'contractor'">طلباتي</t>
+                        <t t-else="">طلبات الاعتماد</t>
+                    </h1>
+                    <div class="wp-muted"><span class="wp-num" t-out="total"/> طلب
+                        <t t-if="f_state != 'all'">· <t t-out="STATE_FILTERS[f_state]"/></t>
+                    </div>
+                </div>
+                <a t-if="portal == 'contractor'" class="wp-btn primary lg" href="/wap/contractor/new">＋ طلب اعتماد جديد</a>
+            </div>
+
+            <!-- شرائح الحالة -->
+            <div class="wp-chips wp-up" style="--i:1">
+                <t t-foreach="['all', 'action', 'open', 'returned', 'approved', 'rejected', 'late']" t-as="sf">
+                    <a t-if="sf != 'returned' or portal != 'waqf' or counts.get('returned')"
+                       t-attf-href="/wap/#{portal}/requests?state=#{sf}"
+                       t-attf-class="wp-chip #{'on' if f_state == sf else ''} #{'warn' if sf == 'late' else ''}">
+                        <t t-out="STATE_FILTERS[sf]"/>
+                        <b class="wp-num" t-out="counts.get(sf, 0)"/>
+                    </a>
+                </t>
+            </div>
+
+            <!-- بحث وتصفية -->
+            <form class="wp-filters wp-up" style="--i:2" method="get" t-attf-action="/wap/#{portal}/requests">
+                <input type="hidden" name="state" t-att-value="f_state"/>
+                <input type="search" name="q" t-att-value="f_q" placeholder="🔍 ابحث برقم الطلب أو العنوان أو المرجع..."/>
+                <select name="type_id" aria-label="نوع الاعتماد">
+                    <option value="">كل الأنواع</option>
+                    <t t-foreach="families" t-as="fm">
+                        <optgroup t-att-label="(fm['family'].icon or '') + ' ' + fm['family'].name">
+                            <option t-foreach="fm['types']" t-as="ty" t-att-value="ty.id"
+                                    t-att-selected="'selected' if f_type == ty.id else None"
+                                    t-out="ty.name"/>
+                        </optgroup>
+                    </t>
+                </select>
+                <select name="mosque_id" aria-label="المسجد">
+                    <option value="">كل المساجد</option>
+                    <option t-foreach="mosques" t-as="ms" t-att-value="ms.id"
+                            t-att-selected="'selected' if f_mosque == ms.id else None"
+                            t-out="ms.name"/>
+                </select>
+                <select name="grade" aria-label="المستوى">
+                    <option value="">كل المستويات</option>
+                    <option t-foreach="grade_order" t-as="g" t-att-value="g"
+                            t-att-selected="'selected' if f_grade == g else None"
+                            t-out="'%s — %s' % (g, GRADE_INFO[g]['title'])"/>
+                </select>
+                <button class="wp-btn primary" type="submit">تصفية</button>
+            </form>
+
+            <!-- القائمة -->
+            <div class="wp-list" t-if="records">
+                <t t-foreach="records" t-as="r">
+                    <t t-call="waqf_approval_portal.wap_req_row">
+                        <t t-set="idx" t-value="r_index"/>
+                    </t>
+                </t>
+            </div>
+            <div class="wp-card wp-up" t-else="">
+                <div class="wp-empty">
+                    <div class="ic">🗂️</div>
+                    <b>لا توجد طلبات مطابقة</b>
+                    <p>جرّب تغيير عوامل التصفية<t t-if="portal == 'contractor'"> أو ابدأ بطلب اعتماد جديد</t>.</p>
+                    <a t-if="portal == 'contractor'" class="wp-btn primary" href="/wap/contractor/new">＋ طلب جديد</a>
+                </div>
+            </div>
+
+            <!-- ترقيم الصفحات -->
+            <div class="wp-pager" t-if="pages &gt; 1">
+                <a t-if="page &gt; 1" t-attf-href="/wap/#{portal}/requests?#{qs}&amp;page=#{page - 1}">›</a>
+                <t t-foreach="range(1, pages + 1)" t-as="pg">
+                    <a t-if="pg != page" t-attf-href="/wap/#{portal}/requests?#{qs}&amp;page=#{pg}" t-out="pg"/>
+                    <span t-else="" class="on" t-out="pg"/>
+                </t>
+                <a t-if="page &lt; pages" t-attf-href="/wap/#{portal}/requests?#{qs}&amp;page=#{page + 1}">‹</a>
+            </div>
+        </t>
+    </template>
+
+    <!-- ════════════════════════════════════════════════════════════
+         طلب اعتماد جديد (المقاول)
+         ════════════════════════════════════════════════════════════ -->
+    <template id="wap_new" name="طلب اعتماد جديد">
+        <t t-call="waqf_approval_portal.wap_layout">
+            <t t-set="title" t-value="'طلب اعتماد جديد'"/>
+
+            <div class="wp-crumb"><a href="/wap/contractor">لوحة المتابعة</a><span>‹</span><span>طلب اعتماد جديد</span></div>
+            <h1 class="wp-up" style="font-size:30px;margin-bottom:4px">طلب اعتماد جديد</h1>
+            <p class="wp-muted wp-up" style="--i:1;margin:0 0 22px">اختر البرنامج ونوع الاعتماد، ثم أرفق المستندات وأرسلها للاستشاري.</p>
+
+            <form id="wp-newform" method="post" action="/wap/contractor/create"
+                  enctype="multipart/form-data" data-nodouble="1">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <div class="wp-new">
+                    <div class="wp-stack">
+
+                        <!-- 1) البرنامج والنوع -->
+                        <div class="wp-card wp-up" style="--i:2">
+                            <h3>① ما الذي تريد اعتماده؟</h3>
+                            <div class="wp-field">
+                                <label>البرنامج</label>
+                                <div class="wp-prog">
+                                    <label><input type="radio" name="program" value="rehab" checked="checked"/><span>🕌 تأهيل المساجد</span></label>
+                                    <label><input type="radio" name="program" value="development"/><span>🏗️ تطوير المساجد</span></label>
+                                </div>
+                            </div>
+                            <div class="wp-field" style="margin:0">
+                                <label class="req">نوع الاعتماد</label>
+                                <div class="wp-typepick">
+                                    <t t-foreach="families" t-as="fm">
+                                        <div class="wp-famh" style="grid-column:1/-1" t-att-data-fam="fm['family'].id">
+                                            <span t-out="fm['family'].icon or '📁'"/> <t t-out="fm['family'].name"/>
+                                        </div>
+                                        <label t-foreach="fm['types']" t-as="ty"
+                                               t-att-data-program="ty.program" t-att-data-fam="fm['family'].id"
+                                               t-att-data-name="ty.name" t-att-data-icon="ty.icon or '📄'"
+                                               t-att-data-waqf="'1' if ty.require_waqf_approval else '0'"
+                                               t-att-data-sla="str(ty.sla_days)" t-att-data-minfiles="str(ty.min_files)"
+                                               t-att-data-maxmb="str(ty.max_file_mb)" t-att-data-exts="ty.allowed_ext or ''"
+                                               t-att-data-rev="str(ty.max_revisions)" t-att-data-ins="ty.instructions or ''"
+                                               t-attf-style="--c:#{ty.color or '#237292'}">
+                                            <input type="radio" name="type_id" t-att-value="ty.id"
+                                                   t-att-checked="'checked' if pre_type == ty.id else None"/>
+                                            <span class="o">
+                                                <span class="i" t-out="ty.icon or '📄'"/>
+                                                <span>
+                                                    <b t-out="ty.name"/>
+                                                    <span t-if="ty.require_waqf_approval" class="wp-tag waqf" style="display:block;width:max-content;margin-top:3px">+ الوقف</span>
+                                                </span>
+                                            </span>
+                                        </label>
+                                    </t>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2) بيانات الطلب -->
+                        <div class="wp-card wp-up" style="--i:3">
+                            <h3>② بيانات الطلب</h3>
+                            <div class="wp-field">
+                                <label class="req" for="f-title">عنوان الطلب</label>
+                                <input id="f-title" class="wp-input" type="text" name="title" maxlength="200" required="required"
+                                       placeholder="مثال: اعتماد عينة رخام أرضيات المصلى"/>
+                            </div>
+                            <div class="wp-grid2">
+                                <div class="wp-field">
+                                    <label class="req" for="f-mosque">المسجد</label>
+                                    <select id="f-mosque" class="wp-select" name="mosque_id" required="required">
+                                        <option value="">— اختر المسجد —</option>
+                                        <option t-foreach="mosques" t-as="ms" t-att-value="ms.id">
+                                            <t t-out="ms.name"/><t t-if="ms.code"> (<t t-out="ms.code"/>)</t>
+                                        </option>
+                                    </select>
+                                    <div class="hint" t-if="not mosques">⚠️ لم تُكلَّف بأي مسجد بعد — تواصل مع مسؤول النظام.</div>
+                                </div>
+                                <div class="wp-field">
+                                    <label for="f-ref">المرجع (اختياري)</label>
+                                    <input id="f-ref" class="wp-input" type="text" name="reference" maxlength="100"
+                                           placeholder="رقم أمر العمل أو المستند"/>
+                                </div>
+                            </div>
+                            <div class="wp-field" style="margin:0">
+                                <label for="f-desc">وصف / ملاحظات للمراجع</label>
+                                <textarea id="f-desc" class="wp-textarea" name="description" maxlength="4000"
+                                          placeholder="أي معلومات تساعد المراجع..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- 3) المرفقات -->
+                        <div class="wp-card wp-up" style="--i:4">
+                            <h3>③ المرفقات</h3>
+                            <div class="wp-drop" data-max-mb="25" data-exts="">
+                                <div class="ic">📎</div>
+                                <b>اسحب الملفات هنا أو اضغط للاختيار</b>
+                                <span class="wp-muted wp-sm">يمكنك إضافة المزيد من الملفات لاحقاً قبل الإرسال</span>
+                                <input type="file" name="files" multiple="multiple"/>
+                            </div>
+                            <div class="wp-picked"></div>
+                            <div class="wp-field" style="margin:14px 0 0">
+                                <label for="f-note">ملاحظة على المرفقات (اختياري)</label>
+                                <input id="f-note" class="wp-input" type="text" name="file_note" maxlength="250"/>
+                            </div>
+                        </div>
+
+                        <div class="wp-row-flex wp-wrap wp-up" style="--i:5">
+                            <button class="wp-btn primary lg" type="submit" name="action" value="submit" data-needs-valid-files="1">📤 إرسال للاعتماد</button>
+                            <button class="wp-btn lg" type="submit" name="action" value="draft" data-needs-valid-files="1">💾 حفظ كمسودة</button>
+                            <a class="wp-btn ghost lg" href="/wap/contractor">إلغاء</a>
+                        </div>
+                    </div>
+
+                    <!-- لوحة معلومات النوع -->
+                    <aside class="wp-info-sticky wp-up" style="--i:3" id="wp-type-info">
+                        <div class="wp-card empty">
+                            <div class="wp-empty" style="padding:30px 10px">
+                                <div class="ic">🧾</div>
+                                <b>اختر نوع الاعتماد</b>
+                                <p style="margin:6px 0 0">ستظهر هنا شروط النوع: المهلة، المرفقات، وهل يحتاج اعتماد الوقف.</p>
+                            </div>
+                        </div>
+                        <div class="wp-card full wp-hide">
+                            <h3><span data-f="icon"/> <span data-f="name"/></h3>
+                            <div class="wp-rule"><span class="i">🕌</span><div><b>اعتماد الوقف</b><div class="wp-muted wp-sm" data-f="waqf"/></div></div>
+                            <div class="wp-rule"><span class="i">⏱️</span><div><b>مهلة رد الاستشاري</b><div class="wp-muted wp-sm" data-f="sla"/></div></div>
+                            <div class="wp-rule"><span class="i">📎</span><div><b>المرفقات المطلوبة</b><div class="wp-muted wp-sm"><span data-f="minfiles"/> · <span data-f="maxmb"/></div></div></div>
+                            <div class="wp-rule"><span class="i">🧩</span><div><b>الامتدادات المسموحة</b><div class="wp-muted wp-sm" data-f="exts"/></div></div>
+                            <div class="wp-rule"><span class="i">🔁</span><div><b>إعادة الإرسال (المستوى C)</b><div class="wp-muted wp-sm" data-f="rev"/></div></div>
+                            <div class="wp-note-box" style="margin:14px 0 0"><b>تعليمات</b><p data-f="ins"/></div>
+                        </div>
+                    </aside>
+                </div>
+            </form>
+        </t>
+    </template>
+
+</odoo>

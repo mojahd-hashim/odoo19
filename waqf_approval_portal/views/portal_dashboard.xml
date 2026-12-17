@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ════════ بطاقات مشتركة بين اللوحات ════════ -->
+
+    <!-- توزيع المستويات A/B/C/D -->
+    <template id="wap_card_grades" name="بطاقة توزيع المستويات">
+        <div class="wp-card wp-up" style="--i:6">
+            <h3>🎖️ توزيع مستويات الاعتماد</h3>
+            <div class="wp-donut-w">
+                <div class="wp-donut" t-attf-style="background:#{grade_donut}">
+                    <b class="wp-num"><t t-out="data['grade_total']"/><small>قرار</small></b>
+                </div>
+                <div class="wp-grade-l">
+                    <div t-foreach="grade_order" t-as="g">
+                        <t t-call="waqf_approval_portal.wap_seal">
+                            <t t-set="cls" t-value="'sm'"/>
+                        </t>
+                        <span t-out="GRADE_INFO[g]['title']"/>
+                        <span class="n" t-out="data['grades'][g]"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- اتجاه آخر 6 أشهر -->
+    <template id="wap_card_trend" name="بطاقة الاتجاه">
+        <div class="wp-card wp-up" style="--i:5">
+            <h3>📈 الطلبات المرسلة — آخر 6 أشهر</h3>
+            <div class="wp-trend">
+                <div class="c" t-foreach="data['trend']" t-as="tr">
+                    <div class="b" t-attf-style="height:#{tr['h']}%"><span class="wp-num" t-if="tr['n']" t-out="tr['n']"/></div>
+                    <div class="m" t-out="tr['label']"/>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <!-- قائمة صفوف داخل بطاقة: params heading, rows, empty_msg, more_href, more_n -->
+    <template id="wap_card_rows" name="بطاقة قائمة طلبات">
+        <div class="wp-card wp-up" style="--i:4">
+            <h3>
+                <t t-out="heading"/>
+                <a t-if="more_href" class="wp-sm wp-link" t-att-href="more_href">عرض الكل<t t-if="more_n"> (<t t-out="more_n"/>)</t> ←</a>
+            </h3>
+            <div class="wp-list" t-if="rows">
+                <t t-foreach="rows" t-as="r">
+                    <t t-call="waqf_approval_portal.wap_req_row">
+                        <t t-set="idx" t-value="r_index"/>
+                    </t>
+                </t>
+            </div>
+            <div class="wp-empty" t-else="">
+                <div class="ic" t-out="empty_icon or '🎉'"/>
+                <b t-out="empty_msg"/>
+            </div>
+        </div>
+    </template>
+
+    <!-- ════════ داشبورد المقاول ════════ -->
+    <template id="wap_dash_contractor" name="داشبورد المقاول">
+        <t t-call="waqf_approval_portal.wap_layout">
+            <t t-set="title" t-value="'لوحة المتابعة'"/>
+            <t t-set="kpi" t-value="data['kpi']"/>
+
+            <section class="wp-hero wp-up">
+                <div>
+                    <div class="wp-kicker">بوابة المقاول · <t t-out="mosque_count"/> مسجد مكلّف</div>
+                    <h1>أهلاً <t t-out="(me.name or '').split(' ')[0]"/> 👷</h1>
+                    <p t-if="queue_total">لديك <b><t t-out="queue_total"/></b> طلب يحتاج إجراءً منك — مسودات لم تُرسل أو طلبات أعادها المراجع للتعديل.</p>
+                    <p t-else="">كل شيء على ما يرام. ارفع طلب اعتماد جديد أو تابع حالة طلباتك الجارية.</p>
+                </div>
+                <div class="wp-hero-cta">
+                    <a class="wp-btn accent lg" href="/wap/contractor/new">＋ طلب اعتماد جديد</a>
+                    <a class="wp-btn ghost lg" t-if="queue_total" href="/wap/contractor/requests?state=action">ما يحتاج إجراءً</a>
+                </div>
+            </section>
+
+            <div class="wp-kpis">
+                <t t-call="waqf_approval_portal.wap_kpi"><t t-set="v" t-value="kpi['total']"/><t t-set="l" t-value="'إجمالي الطلبات'"/><t t-set="href" t-value="'/wap/contractor/requests'"/><t t-set="idx" t-value="0"/></t>
+                <t t-call="waqf_approval_portal.wap_kpi"><t t-set="v" t-value="kpi['pending']"/><t t-set="l" t-value="'قيد المراجعة'"/><t t-set="c" t-value="'var(--info)'"/><t t-set="href" t-value="'/wap/contractor/requests?state=open'"/><t t-set="idx" t-value="1"/></t>
+                <t t-call="waqf_approval_portal.wap_kpi"><t t-set="v" t-value="kpi['returned']"/><t t-set="l" t-value="'مُعاد للتعديل'"/><t t-set="s" t-value="'بانتظار إعادة إرسالك' if kpi['returned'] else ''"/><t t-set="c" t-value="'var(--warn)'"/><t t-set="href" t-value="'/wap/contractor/requests?state=returned'"/><t t-set="alert" t-value="False"/><t t-set="idx" t-value="2"/></t>
+                <t t-call="waqf_approval_portal.wap_kpi"><t t-set="v" t-value="kpi['approved']"/><t t-set="l" t-value="'معتمد'"/><t t-set="s" t-value="'نسبة الاعتماد ' + str(data['approval_rate']) + '%'"/><t t-set="c" t-value="'var(--ok)'"/><t t-set="href" t-value="'/wap/contractor/requests?state=approved'"/><t t-set="idx" t-value="3"/></t>
+                <t t-call="waqf_approval_portal.wap_kpi"><t t-set="v" t-value="kpi['rejected']"/><t t-set="l" t-value="'مرفوض'"/><t t-set="c" t-value="'var(--bad)'"/><t t-set="href" t-value="'/wap/contractor/requests?state=rejected'"/><t t-set="idx" t-value="4"/></t>
+            </div>
+
+            <div class="wp-sec-h"><h2>الاعتمادات حسب النوع</h2><span class="line"/></div>
+            <t t-call="waqf_approval_portal.wap_families"/>
+
+            <div class="wp-sec-h"><h2>متابعتك اليومية</h2><span class="line"/></div>
+            <div class="wp-cols">
+                <div class="wp-stack">
+                    <t t-call="waqf_approval_portal.wap_card_rows">
+                        <t t-set="heading" t-value="'⚡ تحتاج إجراءً منك'"/>
+                        <t t-set="rows" t-value="queue"/>
+                        <t t-set="empty_msg" t-value="'لا يوجد ما ينتظر إجراءً منك'"/>
+                        <t t-set="more_href" t-value="'/wap/contractor/requests?state=action'"/>
+                        <t t-set="more_n" t-value="queue_total"/>
+                    </t>
+                    <t t-call="waqf_approval_portal.wap_card_rows">
+                        <t t-set="heading" t-value="'🕘 آخر النشاطات'"/>
+                        <t t-set="rows" t-value="recent"/>
+                        <t t-set="empty_msg" t-value="'لم ترفع أي طلب بعد'"/>
+                        <t t-set="empty_icon" t-value="'📭'"/>
+                        <t t-set="more_href" t-value="'/wap/contractor/requests'"/>
+                    </t>
+                </div>
+                <div class="wp-stack">
+                    <t t-call="waqf_approval_portal.wap_card_trend"/>
+                    <div class="wp-card wp-up" style="--i:7">
+                        <h3>🎖️ دليل مستويات الاعتماد</h3>
+                        <div t-foreach="grade_order" t-as="g" class="wp-mini">
+                            <t t-call="waqf_approval_portal.wap_seal"><t t-set="cls" t-value="'sm'"/></t>
+                            <div>
+                                <div class="t" t-out="GRADE_INFO[g]['title']"/>
+                                <div class="wp-sm wp-muted" t-out="GRADE_INFO[g]['desc']"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- ════════ داشبورد الاستشاري ════════ -->
+    <template id="wap_dash_consultant" name="داشبورد الاستشاري">
+        <t t-call="waqf_approval_portal.wap_layout">
+            <t t-set="title" t-value="'غرفة المراجعة'"/>
+            <t t-set="kpi" t-value="data['kpi']"/>
+
+            <section class="wp-hero wp-up">
+                <div>
+                    <div class="wp-kicker">بوابة الاستشاري · <t t-out="mosque_count"/> مسجد مكلّف</div>
+                    <h1>غرفة المراجعة</h1>
+                    <p t-if="data['states']['submitted']">
+                        <b><t t-out="data['states']['submitted']"/></b> طلب بانتظار قرارك
+                        <t t-if="kpi['late']"> — منها <b style="color:#FFB4AE"><t t-out="kpi['late']"/> متأخر</b> عن المهلة</t>.
+                    </p>
+                    <p t-else="">لا توجد طلبات بانتظار قرارك الآن. أحسنت! 🎉</p>
+                </div>
+                <div class="wp-hero-cta">
+                    <a class="wp-btn accent lg" href="/wap/consultant/requests?state=action">ابدأ المراجعة</a>
+                    <a class="wp-btn ghost lg" t-if="kpi['late']" href="/wap/consultant/requests?state=late">🚨 المتأخرة</a>
+                </div>
+            </section>
+
+            <div class="wp-kpis">
+                <t t-call="waqf_approval_portal.wap_kpi"><t t-set="v" t-value="data['states']['submitted']"/><t t-set="l" t-value="'بانتظار قرارك'"/><t t-set="c" t-value="'var(--info)'"/><t t-set="href" t-value="'/wap/consultant/requests?state=action'"/><t t-set="idx" t-value="0"/></t>
+                <t t-call="waqf_approval_portal.wap_kpi"><t t-set="v" t-value="kpi['late']"/><t t-set="l" t-value="'متأخر عن المهلة'"/><t t-set="c" t-value="'var(--bad)'"/><t t-set="alert" t-value="kpi['late'] &gt; 0"/><t t-set="href" t-value="'/wap/consultant/requests?state=late'"/><t t-set="idx" t-value="1"/></t>
+                <t t-call="waqf_approval_portal.wap_kpi"><t t-set="v" t-value="data['avg_days']"/><t t-set="l" t-value="'متوسط زمن الرد (يوم)'"/><t t-set="c" t-value="'var(--brand-2)'"/><t t-set="href" t-value="'/wap/consultant/requests'"/><t t-set="idx" t-value="2"/></t>
+                <t t-call="waqf_approval_portal.wap_kpi"><t t-set="v" t-value="data['states']['waqf_review']"/><t t-set="l" t-value="'محالة للوقف'"/><t t-set="c" t-value="'var(--violet)'"/><t t-set="href" t-value="'/wap/consultant/requests?state=open'"/><t t-set="idx" t-value="3"/></t>
+                <t t-call="waqf_approval_portal.wap_kpi"><t t-set="v" t-value="data['approval_rate']"/><t t-set="l" t-value="'نسبة الاعتماد %'"/><t t-set="s" t-value="str(kpi['approved']) + ' معتمد من ' + str(kpi['total'])"/><t t-set="c" t-value="'var(--ok)'"/><t t-set="href" t-value="'/wap/consultant/requests?state=approved'"/><t t-set="idx" t-value="4"/></t>
+            </div>
+
+            <div class="wp-sec-h"><h2>الاعتمادات حسب النوع</h2><span class="line"/></div>
+            <t t-call="waqf_approval_portal.wap_families"/>
+
+            <div class="wp-sec-h"><h2>طابور المراجعة</h2><span class="line"/></div>
+            <div class="wp-cols">
+                <div class="wp-stack">
+                    <t t-call="waqf_approval_portal.wap_card_rows">
+                        <t t-set="heading" t-value="'⏳ بانتظار قرارك (الأقرب مهلةً أولاً)'"/>
+                        <t t-set="rows" t-value="queue"/>
+                        <t t-set="empty_msg" t-value="'لا توجد طلبات بانتظار مراجعتك'"/>
+                        <t t-set="more_href" t-value="'/wap/consultant/requests?state=action'"/>
+                        <t t-set="more_n" t-value="queue_total"/>
+                    </t>
+                    <t t-call="waqf_approval_portal.wap_card_rows" t-if="late">
+                        <t t-set="heading" t-value="'🚨 متأخرة عن المهلة'"/>
+                        <t t-set="rows" t-value="late"/>
+                        <t t-set="empty_msg" t-value="''"/>
+                        <t t-set="more_href" t-value="'/wap/consultant/requests?state=late'"/>
+                    </t>
+                </div>
+                <div class="wp-stack">
+                    <t t-call="waqf_approval_portal.wap_card_grades"/>
+                    <t t-call="waqf_approval_portal.wap_card_trend"/>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- ════════ داشبورد الوقف ════════ -->
+    <template id="wap_dash_waqf" name="داشبورد الوقف">
+        <t t-call="waqf_approval_portal.wap_layout">
+            <t t-set="title" t-value="'مكتب الاعتماد'"/>
+            <t t-set="kpi" t-value="data['kpi']"/>
+
+            <section class="wp-hero wp-up">
+                <div>
+                    <div class="wp-kicker">بوابة الوقف · جميع المساجد</div>
+                    <h1>مكتب الاعتماد النهائي</h1>
+                    <p t-if="data['states']['waqf_review']">
+                        <b><t t-out="data['states']['waqf_review']"/></b> طلب اعتمده الاستشاري وينتظر قرار الوقف.
+                    </p>
+                    <p t-else="">لا توجد طلبات بانتظار اعتماد الوقف حالياً.</p>
+                </div>
+                <div class="wp-hero-cta">
+                    <a class="wp-btn accent lg" href="/wap/waqf/requests?state=action">عرض ما ينتظر اعتمادي</a>
+                    <a class="wp-btn ghost lg" href="/odoo/action-waqf_approval_portal.action_wap_type">⚙️ الإعدادات</a>
+                </div>
+            </section>
+
+            <div class="wp-kpis">
+                <t t-call="waqf_approval_portal.wap_kpi"><t t-set="v" t-value="data['states']['waqf_review']"/><t t-set="l" t-value="'بانتظار اعتمادك'"/><t t-set="c" t-value="'var(--violet)'"/><t t-set="href" t-value="'/wap/waqf/requests?state=action'"/><t t-set="idx" t-value="0"/></t>
+                <t t-call="waqf_approval_portal.wap_kpi"><t t-set="v" t-value="data['states']['submitted']"/><t t-set="l" t-value="'عند الاستشاري'"/><t t-set="c" t-value="'var(--info)'"/><t t-set="href" t-value="'/wap/waqf/requests?state=open'"/><t t-set="idx" t-value="1"/></t>
+                <t t-call="waqf_approval_portal.wap_kpi"><t t-set="v" t-value="kpi['approved']"/><t t-set="l" t-value="'معتمد'"/><t t-set="c" t-value="'var(--ok)'"/><t t-set="href" t-value="'/wap/waqf/requests?state=approved'"/><t t-set="idx" t-value="2"/></t>
+                <t t-call="waqf_approval_portal.wap_kpi"><t t-set="v" t-value="kpi['returned']"/><t t-set="l" t-value="'مُعاد للتعديل'"/><t t-set="c" t-value="'var(--warn)'"/><t t-set="href" t-value="'/wap/waqf/requests?state=returned'"/><t t-set="idx" t-value="3"/></t>
+                <t t-call="waqf_approval_portal.wap_kpi"><t t-set="v" t-value="kpi['late']"/><t t-set="l" t-value="'متأخر'"/><t t-set="c" t-value="'var(--bad)'"/><t t-set="alert" t-value="kpi['late'] &gt; 0"/><t t-set="href" t-value="'/wap/waqf/requests?state=late'"/><t t-set="idx" t-value="4"/></t>
+            </div>
+
+            <div class="wp-sec-h"><h2>الاعتمادات حسب النوع</h2><span class="line"/></div>
+            <t t-call="waqf_approval_portal.wap_families"/>
+
+            <div class="wp-sec-h"><h2>ملخص القرارات</h2><span class="line"/></div>
+            <div class="wp-cols">
+                <div class="wp-stack">
+                    <t t-call="waqf_approval_portal.wap_card_rows">
+                        <t t-set="heading" t-value="'🕌 بانتظار اعتماد الوقف'"/>
+                        <t t-set="rows" t-value="queue"/>
+                        <t t-set="empty_msg" t-value="'لا توجد طلبات بانتظار اعتمادك'"/>
+                        <t t-set="more_href" t-value="'/wap/waqf/requests?state=action'"/>
+                        <t t-set="more_n" t-value="queue_total"/>
+                    </t>
+                    <t t-call="waqf_approval_portal.wap_card_rows">
+                        <t t-set="heading" t-value="'🕘 آخر النشاطات'"/>
+                        <t t-set="rows" t-value="recent"/>
+                        <t t-set="empty_msg" t-value="'لا توجد نشاطات بعد'"/>
+                        <t t-set="empty_icon" t-value="'📭'"/>
+                        <t t-set="more_href" t-value="'/wap/waqf/requests'"/>
+                    </t>
+                </div>
+                <div class="wp-stack">
+                    <t t-call="waqf_approval_portal.wap_card_grades"/>
+                    <t t-call="waqf_approval_portal.wap_card_trend"/>
+                </div>
+            </div>
+        </t>
+    </template>
+
+</odoo>

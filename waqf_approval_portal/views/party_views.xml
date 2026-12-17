@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_wap_party_list" model="ir.ui.view">
+        <field name="name">wap.party.list</field>
+        <field name="model">wap.party</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="role" widget="badge"
+                       decoration-info="role == 'contractor'"
+                       decoration-success="role == 'consultant'"/>
+                <field name="partner_id" optional="show"/>
+                <field name="user_count" string="المستخدمون"/>
+                <field name="mosque_count" string="المساجد"/>
+                <field name="all_mosques" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wap_party_form" model="ir.ui.view">
+        <field name="name">wap.party.form</field>
+        <field name="model">wap.party</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_mosques" type="object" class="oe_stat_button"
+                                icon="fa-building-o">
+                            <field name="mosque_count" widget="statinfo" string="مساجد"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="مؤرشف" bg_color="text-bg-danger"
+                            invisible="active"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="اسم شركة المقاول أو مكتب الاستشاري"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="role"/>
+                            <field name="partner_id"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="all_mosques"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="المستخدمون" name="users">
+                            <p class="text-muted">
+                                المستخدم الذي تضيفه هنا يحصل تلقائياً على مجموعة الدور (مقاول / استشاري).
+                                لإنشاء مستخدم بوابة جديد: جهات الاتصال ← «منح وصول للبوابة».
+                            </p>
+                            <field name="user_ids"/>
+                        </page>
+                        <page string="المساجد المكلّف بها" name="mosques"
+                              invisible="all_mosques">
+                            <field name="mosque_ids">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="package_id"/>
+                                    <field name="city"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="ملاحظات" name="notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_wap_party_search" model="ir.ui.view">
+        <field name="name">wap.party.search</field>
+        <field name="model">wap.party</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="user_ids"/>
+                <field name="mosque_ids"/>
+                <filter name="contractors" string="المقاولون" domain="[('role', '=', 'contractor')]"/>
+                <filter name="consultants" string="الاستشاريون" domain="[('role', '=', 'consultant')]"/>
+                <filter name="archived" string="مؤرشف" domain="[('active', '=', False)]"/>
+                <filter name="g_role" string="الدور" context="{'group_by': 'role'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_wap_party" model="ir.actions.act_window">
+        <field name="name">الجهات والتكليفات</field>
+        <field name="res_model">wap.party</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">أضف جهة (مقاول أو استشاري)</p>
+            <p>حدّد مستخدميها والمساجد المكلّفة بها — هذا ما يتحكم فيما يراه كل مستخدم في البوابة.</p>
+        </field>
+    </record>
+
+</odoo>

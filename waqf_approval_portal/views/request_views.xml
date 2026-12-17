@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ══════════ القائمة ══════════ -->
+    <record id="view_wap_request_list" model="ir.ui.view">
+        <field name="name">wap.request.list</field>
+        <field name="model">wap.request</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="is_late"
+                  decoration-success="state == 'approved'"
+                  decoration-muted="state in ('draft', 'cancelled')">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="type_id"/>
+                <field name="mosque_id"/>
+                <field name="program" optional="hide"/>
+                <field name="contractor_party_id" optional="show"/>
+                <field name="revision" string="R" optional="show"/>
+                <field name="consultant_grade" widget="badge" optional="show"
+                       decoration-success="consultant_grade == 'A'"
+                       decoration-info="consultant_grade == 'B'"
+                       decoration-warning="consultant_grade == 'C'"
+                       decoration-danger="consultant_grade == 'D'"/>
+                <field name="needs_waqf" widget="boolean" optional="show"/>
+                <field name="deadline" optional="show"/>
+                <field name="is_late" column_invisible="True"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'submitted'"
+                       decoration-warning="state in ('waqf_review', 'returned')"
+                       decoration-success="state == 'approved'"
+                       decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ══════════ النموذج ══════════ -->
+    <record id="view_wap_request_form" model="ir.ui.view">
+        <field name="name">wap.request.form</field>
+        <field name="model">wap.request</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="إرسال للاعتماد"
+                            class="btn-primary" invisible="state != 'draft'"
+                            groups="waqf_approval_portal.group_wap_contractor,base.group_system"/>
+                    <button name="action_resubmit" type="object" string="إعادة الإرسال"
+                            class="btn-primary" invisible="state != 'returned'"
+                            groups="waqf_approval_portal.group_wap_contractor,base.group_system"/>
+                    <button name="action_open_grade_wizard" type="object" string="قرار الاستشاري (A/B/C/D)"
+                            class="btn-primary" invisible="state != 'submitted'"
+                            groups="waqf_approval_portal.group_wap_consultant,base.group_system"/>
+                    <button name="action_open_waqf_wizard" type="object" string="قرار الوقف"
+                            class="btn-primary" invisible="state != 'waqf_review'"
+                            groups="waqf_approval_portal.group_wap_waqf,base.group_system"/>
+                    <button name="action_cancel" type="object" string="إلغاء الطلب"
+                            invisible="state not in ('draft', 'returned')"
+                            groups="waqf_approval_portal.group_wap_contractor,base.group_system"
+                            confirm="هل تريد إلغاء هذا الطلب؟"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,submitted,waqf_review,approved"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="متأخر" bg_color="text-bg-danger"
+                            invisible="not is_late"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                        <h2><field name="title" placeholder="عنوان الطلب"
+                                   readonly="state not in ('draft', 'returned')"/></h2>
+                    </div>
+                    <group>
+                        <group string="الطلب">
+                            <field name="program" readonly="state not in ('draft', 'returned')"/>
+                            <field name="type_id" readonly="state not in ('draft', 'returned')"
+                                   options="{'no_create': True}"/>
+                            <field name="mosque_id" readonly="state not in ('draft', 'returned')"
+                                   options="{'no_create': True}"/>
+                            <field name="reference"/>
+                            <field name="needs_waqf"/>
+                        </group>
+                        <group string="التتبع">
+                            <field name="requester_id"/>
+                            <field name="contractor_party_id"/>
+                            <field name="revision"/>
+                            <field name="submit_date"/>
+                            <field name="deadline"/>
+                            <field name="closed_date"/>
+                            <field name="is_late" invisible="1"/>
+                        </group>
+                    </group>
+                    <group string="وصف الطلب">
+                        <field name="description" nolabel="1"
+                               readonly="state not in ('draft', 'returned')"/>
+                    </group>
+                    <group invisible="not consultant_grade">
+                        <group string="قرار الاستشاري">
+                            <field name="consultant_grade" widget="badge"
+                                   decoration-success="consultant_grade == 'A'"
+                                   decoration-info="consultant_grade == 'B'"
+                                   decoration-warning="consultant_grade == 'C'"
+                                   decoration-danger="consultant_grade == 'D'"/>
+                            <field name="consultant_id"/>
+                            <field name="consultant_date"/>
+                            <field name="consultant_notes"/>
+                        </group>
+                        <group string="قرار الوقف" invisible="not waqf_decision">
+                            <field name="waqf_decision"/>
+                            <field name="waqf_user_id"/>
+                            <field name="waqf_date"/>
+                            <field name="waqf_notes"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="المرفقات" name="files">
+                            <field name="file_ids" readonly="1">
+                                <list>
+                                    <field name="revision" string="R"/>
+                                    <field name="name"/>
+                                    <field name="side"/>
+                                    <field name="file_size_human"/>
+                                    <field name="note"/>
+                                    <field name="user_id"/>
+                                    <field name="create_date"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="المحادثات والملاحظات" name="logs">
+                            <field name="log_ids" readonly="1">
+                                <list decoration-warning="kind == 'note'"
+                                      decoration-muted="kind == 'event'">
+                                    <field name="create_date"/>
+                                    <field name="role"/>
+                                    <field name="author_id"/>
+                                    <field name="kind"/>
+                                    <field name="visibility"/>
+                                    <field name="body"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ══════════ كانبان حسب الحالة ══════════ -->
+    <record id="view_wap_request_kanban" model="ir.ui.view">
+        <field name="name">wap.request.kanban</field>
+        <field name="model">wap.request</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" records_draggable="false" group_create="false"
+                    group_delete="false" group_edit="false" sample="1">
+                <field name="is_late"/>
+                <field name="consultant_grade"/>
+                <field name="needs_waqf"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between mb-1">
+                            <field name="name" class="fw-bold"/>
+                            <span t-if="record.is_late.raw_value" class="badge text-bg-danger">متأخر</span>
+                        </div>
+                        <field name="title" class="d-block mb-2"/>
+                        <div class="text-muted small mb-2">
+                            <field name="type_id"/> · <field name="mosque_id"/>
+                        </div>
+                        <div class="d-flex gap-1 flex-wrap">
+                            <span t-if="record.consultant_grade.raw_value"
+                                  class="badge text-bg-primary">
+                                المستوى <field name="consultant_grade"/>
+                            </span>
+                            <span t-if="record.needs_waqf.raw_value" class="badge text-bg-info">الوقف</span>
+                            <span class="badge text-bg-light">R<field name="revision"/></span>
+                            <span class="badge text-bg-light">📎 <field name="file_count"/></span>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- ══════════ بحث ══════════ -->
+    <record id="view_wap_request_search" model="ir.ui.view">
+        <field name="name">wap.request.search</field>
+        <field name="model">wap.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="رقم / عنوان الطلب"
+                       filter_domain="['|', ('name', 'ilike', self), ('title', 'ilike', self)]"/>
+                <field name="mosque_id"/>
+                <field name="type_id"/>
+                <field name="contractor_party_id"/>
+                <filter name="open" string="قيد المراجعة"
+                        domain="[('state', 'in', ('submitted', 'waqf_review'))]"/>
+                <filter name="waiting_consultant" string="بانتظار الاستشاري"
+                        domain="[('state', '=', 'submitted')]"/>
+                <filter name="waiting_waqf" string="بانتظار الوقف"
+                        domain="[('state', '=', 'waqf_review')]"/>
+                <filter name="returned" string="مُعاد للتعديل" domain="[('state', '=', 'returned')]"/>
+                <filter name="late" string="متأخر" domain="[('is_late', '=', True)]"/>
+                <separator/>
+                <filter name="approved" string="معتمد" domain="[('state', '=', 'approved')]"/>
+                <filter name="rejected" string="مرفوض" domain="[('state', '=', 'rejected')]"/>
+                <separator/>
+                <filter name="rehab" string="تأهيل" domain="[('program', '=', 'rehab')]"/>
+                <filter name="development" string="تطوير" domain="[('program', '=', 'development')]"/>
+                <separator/>
+                <filter name="archived" string="مؤرشف" domain="[('active', '=', False)]"/>
+                <filter name="g_family" string="العائلة" context="{'group_by': 'family_id'}"/>
+                <filter name="g_type" string="نوع الاعتماد" context="{'group_by': 'type_id'}"/>
+                <filter name="g_mosque" string="المسجد" context="{'group_by': 'mosque_id'}"/>
+                <filter name="g_state" string="الحالة" context="{'group_by': 'state'}"/>
+                <filter name="g_grade" string="المستوى" context="{'group_by': 'consultant_grade'}"/>
+                <filter name="g_party" string="المقاول" context="{'group_by': 'contractor_party_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- ══════════ تقارير ══════════ -->
+    <record id="view_wap_request_pivot" model="ir.ui.view">
+        <field name="name">wap.request.pivot</field>
+        <field name="model">wap.request</field>
+        <field name="arch" type="xml">
+            <pivot string="تحليل الطلبات">
+                <field name="family_id" type="row"/>
+                <field name="state" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_wap_request_graph" model="ir.ui.view">
+        <field name="name">wap.request.graph</field>
+        <field name="model">wap.request</field>
+        <field name="arch" type="xml">
+            <graph string="الطلبات حسب النوع" type="bar" stacked="True">
+                <field name="type_id"/>
+                <field name="state"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ══════════ الإجراءات ══════════ -->
+    <record id="action_wap_request" model="ir.actions.act_window">
+        <field name="name">طلبات الاعتماد</field>
+        <field name="res_model">wap.request</field>
+        <field name="view_mode">list,kanban,form,pivot,graph</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+
+    <record id="action_wap_report" model="ir.actions.act_window">
+        <field name="name">تحليل الاعتمادات</field>
+        <field name="res_model">wap.request</field>
+        <field name="view_mode">pivot,graph,list</field>
+    </record>
+
+</odoo>
