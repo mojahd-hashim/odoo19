@@ -41,6 +41,7 @@
         'views/portal_dashboard.xml',
         'views/portal_requests.xml',
         'views/portal_detail.xml',
+        'views/portal_home.xml',
     ],
     'installable': True,
     'application': True,

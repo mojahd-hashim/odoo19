@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- بطاقات الدخول إلى بوابات الاعتمادات من صفحة «حسابي» (/my) -->
+    <template id="wap_portal_my_home" name="بطاقات بوابة الاعتمادات" inherit_id="portal.portal_my_home">
+        <xpath expr="//div[@id='portal_common_category']" position="inside">
+            <t t-if="request.env.user.has_group('waqf_approval_portal.group_wap_contractor')">
+                <t t-call="portal.portal_docs_entry">
+                    <t t-set="title">بوابة المقاول — الاعتمادات</t>
+                    <t t-set="text">ارفع أوامر العمل والعينات والوثائق وتابع اعتمادها</t>
+                    <t t-set="url" t-value="'/wap/contractor'"/>
+                    <t t-set="config_card" t-value="True"/>
+                    <t t-set="bg_color" t-value="'bg-success-subtle'"/>
+                </t>
+            </t>
+            <t t-if="request.env.user.has_group('waqf_approval_portal.group_wap_consultant')">
+                <t t-call="portal.portal_docs_entry">
+                    <t t-set="title">بوابة الاستشاري — الاعتمادات</t>
+                    <t t-set="text">راجع الطلبات وأصدر قرار الاعتماد (A / B / C / D)</t>
+                    <t t-set="url" t-value="'/wap/consultant'"/>
+                    <t t-set="config_card" t-value="True"/>
+                    <t t-set="bg_color" t-value="'bg-primary-subtle'"/>
+                </t>
+            </t>
+            <t t-if="request.env.user.has_group('waqf_approval_portal.group_wap_waqf')">
+                <t t-call="portal.portal_docs_entry">
+                    <t t-set="title">بوابة الوقف — الاعتماد النهائي</t>
+                    <t t-set="text">اعتمد الطلبات التي تحتاج موافقة الوقف</t>
+                    <t t-set="url" t-value="'/wap/waqf'"/>
+                    <t t-set="config_card" t-value="True"/>
+                    <t t-set="bg_color" t-value="'bg-warning-subtle'"/>
+                </t>
+            </t>
+        </xpath>
+    </template>
+</odoo>
