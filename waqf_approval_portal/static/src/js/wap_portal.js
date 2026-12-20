@@ -125,35 +125,14 @@
     });
   }
 
-  /* ── نموذج الطلب الجديد: تصفية الأنواع حسب البرنامج + لوحة معلومات النوع ── */
+  /* ── نموذج الطلب الجديد: لوحة معلومات النوع ── */
   function newForm() {
     var root = $('#wp-newform');
     if (!root) { return; }
     var labels = $$('.wp-typepick label', root);
-    var progInputs = $$('input[name=program]', root);
     var info = $('#wp-type-info');
     var zone = $('.wp-drop', root);
 
-    function currentProgram() {
-      var p = progInputs.filter(function (i) { return i.checked; })[0];
-      return p ? p.value : 'rehab';
-    }
-    function applyProgram() {
-      var prog = currentProgram();
-      labels.forEach(function (l) {
-        var p = l.getAttribute('data-program');
-        var show = (p === 'both' || p === prog);
-        l.classList.toggle('off', !show);
-        var inp = $('input', l);
-        if (!show && inp.checked) { inp.checked = false; renderInfo(null); }
-      });
-      $$('.wp-famh', root).forEach(function (h) {
-        var any = labels.some(function (l) {
-          return l.getAttribute('data-fam') === h.getAttribute('data-fam') && !l.classList.contains('off');
-        });
-        h.classList.toggle('wp-hide', !any);
-      });
-    }
     function renderInfo(label) {
       if (!info) { return; }
       var empty = $('.empty', info), full = $('.full', info);
@@ -182,8 +161,6 @@
     labels.forEach(function (l) {
       $('input', l).addEventListener('change', function () { renderInfo(l); });
     });
-    progInputs.forEach(function (i) { i.addEventListener('change', applyProgram); });
-    applyProgram();
     var pre = labels.filter(function (l) { return $('input', l).checked; })[0];
     if (pre) { renderInfo(pre); }
   }

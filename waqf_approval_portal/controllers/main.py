@@ -24,7 +24,7 @@ _logger = logging.getLogger(__name__)
 PAGE_SIZE = 15
 MAX_FILES_PER_UPLOAD = 15
 INLINE_MIMES = ('image/png', 'image/jpeg', 'image/gif', 'image/webp', 'application/pdf')
-ASSET_VERSION = '3'
+ASSET_VERSION = '4'
 
 PORTALS = {
     'contractor': {
@@ -41,7 +41,6 @@ PORTALS = {
     },
 }
 
-PROGRAM_LABELS = {'rehab': 'تأهيل المساجد', 'development': 'تطوير المساجد'}
 
 STATE_FILTERS = {
     'all': 'الكل',
@@ -121,7 +120,6 @@ class WapPortal(http.Controller):
             'STATE_LABELS': STATE_LABELS,
             'STATES': STATES,
             'GRADE_INFO': GRADE_INFO,
-            'PROGRAM_LABELS': PROGRAM_LABELS,
             'STATE_FILTERS': STATE_FILTERS,
             'now': fields.Datetime.now(),
             'asset_v': ASSET_VERSION,
@@ -336,7 +334,6 @@ class WapPortal(http.Controller):
             mosque_id = int(post.get('mosque_id') or 0)
         except ValueError:
             type_id = mosque_id = 0
-        program = post.get('program') if post.get('program') in PROGRAM_LABELS else 'rehab'
 
         if not title or not type_id or not mosque_id:
             self._flash('err', _('أكمل الحقول المطلوبة: العنوان، النوع، المسجد.'))
@@ -354,7 +351,7 @@ class WapPortal(http.Controller):
         try:
             with env.cr.savepoint():
                 rec = Req.create({
-                    'title': title, 'program': program, 'type_id': type_id,
+                    'title': title, 'type_id': type_id,
                     'mosque_id': mosque_id,
                     'reference': (post.get('reference') or '').strip()[:100],
                     'description': (post.get('description') or '').strip()[:4000],

@@ -244,7 +244,6 @@
                     <div class="wp-type-n" t-out="tc['type'].name"/>
                     <div class="wp-type-tags">
                         <span class="wp-tag waqf" t-if="tc['type'].require_waqf_approval">+ اعتماد الوقف</span>
-                        <span class="wp-tag" t-if="tc['type'].program != 'both'" t-out="PROGRAM_LABELS.get(tc['type'].program)"/>
                         <span class="wp-tag late" t-if="tc['late']"><svg class="wp-i" aria-hidden="true"><use href="#wi-clock"/></svg> متأخر <t t-out="tc['late']"/></span>
                     </div>
                 </div>

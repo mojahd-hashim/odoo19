@@ -13,7 +13,6 @@
                 <field name="title"/>
                 <field name="type_id"/>
                 <field name="mosque_id"/>
-                <field name="program" optional="hide"/>
                 <field name="contractor_party_id" optional="show"/>
                 <field name="revision" string="R" optional="show"/>
                 <field name="consultant_grade" widget="badge" optional="show"
@@ -69,7 +68,6 @@
                     </div>
                     <group>
                         <group string="الطلب">
-                            <field name="program" readonly="state not in ('draft', 'returned')"/>
                             <field name="type_id" readonly="state not in ('draft', 'returned')"
                                    options="{'no_create': True}"/>
                             <field name="mosque_id" readonly="state not in ('draft', 'returned')"
@@ -201,8 +199,6 @@
                 <filter name="approved" string="معتمد" domain="[('state', '=', 'approved')]"/>
                 <filter name="rejected" string="مرفوض" domain="[('state', '=', 'rejected')]"/>
                 <separator/>
-                <filter name="rehab" string="تأهيل" domain="[('program', '=', 'rehab')]"/>
-                <filter name="development" string="تطوير" domain="[('program', '=', 'development')]"/>
                 <separator/>
                 <filter name="archived" string="مؤرشف" domain="[('active', '=', False)]"/>
                 <filter name="g_family" string="العائلة" context="{'group_by': 'family_id'}"/>

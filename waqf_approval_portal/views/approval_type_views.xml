@@ -11,7 +11,6 @@
                 <field name="name"/>
                 <field name="code"/>
                 <field name="parent_id" string="العائلة"/>
-                <field name="program"/>
                 <field name="require_waqf_approval" widget="boolean_toggle"
                        string="يحتاج اعتماد الوقف"/>
                 <field name="sla_days"/>
@@ -52,7 +51,6 @@
                             <field name="parent_id"
                                    placeholder="فارغ = هذا السجل عائلة رئيسية"/>
                             <field name="is_leaf" invisible="1"/>
-                            <field name="program"/>
                             <field name="sequence"/>
                             <field name="active" invisible="1"/>
                         </group>
@@ -111,7 +109,6 @@
                 <filter name="waqf" string="تحتاج اعتماد الوقف" domain="[('require_waqf_approval', '=', True)]"/>
                 <filter name="archived" string="مؤرشف" domain="[('active', '=', False)]"/>
                 <filter name="g_family" string="العائلة" context="{'group_by': 'parent_id'}"/>
-                <filter name="g_program" string="البرنامج" context="{'group_by': 'program'}"/>
             </search>
         </field>
     </record>

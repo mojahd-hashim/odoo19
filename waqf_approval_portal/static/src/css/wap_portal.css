@@ -415,10 +415,6 @@ body.wp-body {
 .wp-typepick label.off { display: none; }
 .wp-famh { font-weight: 700; margin: 16px 0 8px; display: flex; gap: 8px; align-items: center; color: var(--ink-2); }
 .wp-famh:first-child { margin-top: 0; }
-.wp-prog { display: inline-flex; background: var(--paper-2); border-radius: 999px; padding: 4px; gap: 4px; }
-.wp-prog label { cursor: pointer; position: relative; } .wp-prog input { position: absolute; opacity: 0; }
-.wp-prog span { display: block; padding: 7px 18px; border-radius: 999px; font-weight: 600; transition: .2s; }
-.wp-prog input:checked + span { background: var(--brand); color: #fff; box-shadow: var(--shadow); }
 .wp-info-sticky { position: sticky; top: 90px; }
 .wp-rule { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
 .wp-rule:last-child { border: 0; } .wp-rule .i { width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; background: var(--brand-soft); flex: none; }

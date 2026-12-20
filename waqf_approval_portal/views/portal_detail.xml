@@ -25,7 +25,6 @@
                     <span t-attf-class="wp-pill st-#{rec.state}" t-out="STATE_LABELS.get(rec.state)"/>
                     <span class="wp-tag"><svg class="wp-i" aria-hidden="true"><use t-att-href="'#wi-' + (rec.type_id.icon or 'file')"/></svg> <t t-out="rec.type_id.display_name"/></span>
                     <span class="wp-tag"><svg class="wp-i" aria-hidden="true"><use href="#wi-mosque"/></svg> <t t-out="rec.mosque_id.name"/></span>
-                    <span class="wp-tag" t-out="PROGRAM_LABELS.get(rec.program)"/>
                     <span class="wp-tag" t-if="rec.needs_waqf">+ اعتماد الوقف</span>
                     <span class="wp-tag" t-if="rec.is_late" style="background:var(--bad);border-color:var(--bad)"><svg class="wp-i" aria-hidden="true"><use href="#wi-clock"/></svg> متأخر عن المهلة</span>
                 </div>
@@ -356,7 +355,6 @@
                         <div class="wp-meta">
                             <div><span class="k">النوع</span><span class="v"><svg class="wp-i" aria-hidden="true" style="color:var(--brand-2)"><use t-att-href="'#wi-' + (rec.type_id.icon or 'file')"/></svg> <t t-out="rec.type_id.name"/></span></div>
                             <div><span class="k">العائلة</span><span class="v" t-out="rec.family_id.name"/></div>
-                            <div><span class="k">البرنامج</span><span class="v" t-out="PROGRAM_LABELS.get(rec.program)"/></div>
                             <div><span class="k">المسجد</span><span class="v"><t t-out="rec.mosque_id.name"/></span></div>
                             <div t-if="rec.reference"><span class="k">المرجع</span><span class="v" t-out="rec.reference"/></div>
                             <div t-if="rec.contractor_party_id"><span class="k">المقاول</span><span class="v" t-out="rec.contractor_party_id.name"/></div>

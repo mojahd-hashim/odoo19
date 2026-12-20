@@ -100,7 +100,7 @@
 
             <div class="wp-crumb"><a href="/wap/contractor">لوحة المتابعة</a><span>‹</span><span>طلب اعتماد جديد</span></div>
             <h1 class="wp-up" style="font-size:30px;margin-bottom:4px">طلب اعتماد جديد</h1>
-            <p class="wp-muted wp-up" style="--i:1;margin:0 0 22px">اختر البرنامج ونوع الاعتماد، ثم أرفق المستندات وأرسلها للاستشاري.</p>
+            <p class="wp-muted wp-up" style="--i:1;margin:0 0 22px">اختر نوع الاعتماد، ثم أرفق المستندات وأرسلها للاستشاري.</p>
 
             <form id="wp-newform" method="post" action="/wap/contractor/create"
                   enctype="multipart/form-data" data-nodouble="1">
@@ -108,16 +108,9 @@
                 <div class="wp-new">
                     <div class="wp-stack">
 
-                        <!-- 1) البرنامج والنوع -->
+                        <!-- 1) نوع الاعتماد -->
                         <div class="wp-card wp-up" style="--i:2">
                             <h3>① ما الذي تريد اعتماده؟</h3>
-                            <div class="wp-field">
-                                <label>البرنامج</label>
-                                <div class="wp-prog">
-                                    <label><input type="radio" name="program" value="rehab" checked="checked"/><span><svg class="wp-i" aria-hidden="true"><use href="#wi-mosque"/></svg> تأهيل المساجد</span></label>
-                                    <label><input type="radio" name="program" value="development"/><span><svg class="wp-i" aria-hidden="true"><use href="#wi-hardhat"/></svg> تطوير المساجد</span></label>
-                                </div>
-                            </div>
                             <div class="wp-field" style="margin:0">
                                 <label class="req">نوع الاعتماد</label>
                                 <div class="wp-typepick">
@@ -126,7 +119,7 @@
                                             <svg class="wp-i" aria-hidden="true"><use t-att-href="'#wi-' + (fm['family'].icon or 'folder')"/></svg> <t t-out="fm['family'].name"/>
                                         </div>
                                         <label t-foreach="fm['types']" t-as="ty"
-                                               t-att-data-program="ty.program" t-att-data-fam="fm['family'].id"
+                                               t-att-data-fam="fm['family'].id"
                                                t-att-data-name="ty.name" t-att-data-icon="ty.icon or 'file'"
                                                t-att-data-waqf="'1' if ty.require_waqf_approval else '0'"
                                                t-att-data-sla="str(ty.sla_days)" t-att-data-minfiles="str(ty.min_files)"

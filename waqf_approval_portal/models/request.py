@@ -71,10 +71,6 @@ class WapRequest(models.Model):
     name = fields.Char(string='رقم الطلب', readonly=True, copy=False,
                        default=lambda s: _('جديد'), index=True)
     title = fields.Char(string='عنوان الطلب', required=True, tracking=True)
-    program = fields.Selection([
-        ('rehab', 'تأهيل المساجد'),
-        ('development', 'تطوير المساجد'),
-    ], string='البرنامج', required=True, default='rehab', tracking=True)
     type_id = fields.Many2one(
         'wap.approval.type', string='نوع الاعتماد', required=True, tracking=True,
         domain="[('is_leaf', '=', True)]", ondelete='restrict', index=True)
@@ -186,16 +182,12 @@ class WapRequest(models.Model):
     # ══════════════════════════════════════════════════════════════
     # Constraints / CRUD
     # ══════════════════════════════════════════════════════════════
-    @api.constrains('type_id', 'program')
+    @api.constrains('type_id')
     def _check_type(self):
         for rec in self:
             t = rec.type_id
             if not t.is_leaf:
                 raise ValidationError(_('اختر نوع اعتماد محدداً وليس عائلة.'))
-            if t.program != 'both' and t.program != rec.program:
-                raise ValidationError(_(
-                    'النوع «%s» غير متاح لبرنامج «%s».') % (
-                    t.display_name, dict(self._fields['program'].selection)[rec.program]))
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -213,7 +205,7 @@ class WapRequest(models.Model):
         return records
 
     def write(self, vals):
-        if {'type_id', 'mosque_id', 'program'} & set(vals):
+        if {'type_id', 'mosque_id'} & set(vals):
             for rec in self:
                 if rec.state not in EDITABLE_STATES and not self.env.context.get('wap_force'):
                     raise UserError(_('لا يمكن تغيير النوع أو المسجد بعد إرسال الطلب.'))
