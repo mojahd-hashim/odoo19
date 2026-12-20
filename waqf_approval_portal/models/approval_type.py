@@ -9,6 +9,14 @@ PROGRAMS = [
 ]
 
 
+ICON_CHOICES = [
+    ('file', 'وثيقة'), ('clipboard', 'قائمة / نموذج'), ('wrench', 'أعمال'), ('hardhat', 'إنشاءات'),
+    ('layers', 'مواد'), ('palette', 'عينات'), ('cube', 'نموذج تنفيذي'), ('puzzle', 'تركيب'),
+    ('ruler', 'مخططات'), ('play', 'بدء'), ('flag', 'تسليم'), ('shield', 'ضمان'),
+    ('folder', 'ملفات'), ('award', 'تقييم'), ('compass', 'مراجعة'), ('mosque', 'مسجد'),
+]
+
+
 class WapApprovalType(models.Model):
     """نوع الاعتماد — الشاشة المركزية للإعدادات.
 
@@ -42,8 +50,8 @@ class WapApprovalType(models.Model):
         help='الأنواع الطرفية فقط هي التي تُرفع عليها الطلبات.')
 
     program = fields.Selection(PROGRAMS, string='البرنامج', default='both', required=True)
-    icon = fields.Char(string='الأيقونة', default='📄',
-                       help='رمز تعبيري (إيموجي) يظهر في البوابتين.')
+    icon = fields.Selection(ICON_CHOICES, string='الأيقونة', default='file',
+                            help='الأيقونة التي تظهر في البوابات.')
     color = fields.Char(string='اللون', default='#237292')
 
     # ── مسار الاعتماد ────────────────────────────────────────────

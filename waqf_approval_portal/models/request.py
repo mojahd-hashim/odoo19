@@ -569,10 +569,10 @@ class WapRequest(models.Model):
         self.ensure_one()
         st = self.state
         s = [
-            {'key': 'contractor', 'label': 'إعداد وإرسال المقاول', 'icon': '📤', 'status': 'todo'},
-            {'key': 'consultant', 'label': 'مراجعة الاستشاري', 'icon': '🧭', 'status': 'todo'},
-            {'key': 'waqf', 'label': 'اعتماد الوقف', 'icon': '🕌', 'status': 'todo'},
-            {'key': 'final', 'label': 'القرار النهائي', 'icon': '✅', 'status': 'todo'},
+            {'key': 'contractor', 'label': 'إعداد وإرسال المقاول', 'icon': 'send', 'status': 'todo'},
+            {'key': 'consultant', 'label': 'مراجعة الاستشاري', 'icon': 'compass', 'status': 'todo'},
+            {'key': 'waqf', 'label': 'اعتماد الوقف', 'icon': 'mosque', 'status': 'todo'},
+            {'key': 'final', 'label': 'القرار النهائي', 'icon': 'check-circle', 'status': 'todo'},
         ]
         if not self.needs_waqf and st != 'draft':
             s[2]['status'] = 'skip'

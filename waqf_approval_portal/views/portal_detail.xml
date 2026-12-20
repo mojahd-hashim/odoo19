@@ -23,11 +23,11 @@
                 <h1 t-out="rec.title"/>
                 <div class="tags">
                     <span t-attf-class="wp-pill st-#{rec.state}" t-out="STATE_LABELS.get(rec.state)"/>
-                    <span class="wp-tag"><t t-out="rec.type_id.icon or '📄'"/> <t t-out="rec.type_id.display_name"/></span>
-                    <span class="wp-tag">🕌 <t t-out="rec.mosque_id.name"/></span>
+                    <span class="wp-tag"><svg class="wp-i" aria-hidden="true"><use t-att-href="'#wi-' + (rec.type_id.icon or 'file')"/></svg> <t t-out="rec.type_id.display_name"/></span>
+                    <span class="wp-tag"><svg class="wp-i" aria-hidden="true"><use href="#wi-mosque"/></svg> <t t-out="rec.mosque_id.name"/></span>
                     <span class="wp-tag" t-out="PROGRAM_LABELS.get(rec.program)"/>
                     <span class="wp-tag" t-if="rec.needs_waqf">+ اعتماد الوقف</span>
-                    <span class="wp-tag" t-if="rec.is_late" style="background:var(--bad);border-color:var(--bad)">⏰ متأخر عن المهلة</span>
+                    <span class="wp-tag" t-if="rec.is_late" style="background:var(--bad);border-color:var(--bad)"><svg class="wp-i" aria-hidden="true"><use href="#wi-clock"/></svg> متأخر عن المهلة</span>
                 </div>
                 <div class="wp-dhead-seal" t-if="rec.consultant_grade">
                     <t t-call="waqf_approval_portal.wap_seal">
@@ -42,9 +42,9 @@
                 <div class="wp-steps">
                     <div t-foreach="steps" t-as="s" t-attf-class="wp-step #{s['status']}">
                         <div class="wp-dot">
-                            <t t-if="s['status'] == 'done'">✓</t>
-                            <t t-elif="s['status'] == 'fail'">✕</t>
-                            <t t-else=""><t t-out="s['icon']"/></t>
+                            <t t-if="s['status'] == 'done'"><svg class="wp-i" aria-hidden="true"><use href="#wi-check"/></svg></t>
+                            <t t-elif="s['status'] == 'fail'"><svg class="wp-i" aria-hidden="true"><use href="#wi-x"/></svg></t>
+                            <t t-else=""><svg class="wp-i" aria-hidden="true"><use t-att-href="'#wi-' + (s['icon'] or 'clock')"/></svg></t>
                         </div>
                         <div class="wp-sl" t-out="s['label']"/>
                         <div class="wp-ss">
@@ -63,15 +63,15 @@
                     <!-- ملاحظات القرارات -->
                     <div t-if="rec.consultant_notes or rec.waqf_notes or rec.state in ('approved', 'rejected', 'returned')" class="wp-up" style="--i:2">
                         <div t-if="rec.state == 'returned'" class="wp-note-box">
-                            <b>↩️ أُعيد للتعديل بواسطة <t t-out="'الوقف' if rec.returned_by == 'waqf' else 'الاستشاري'"/> — مطلوب إعادة الإرسال</b>
+                            <b><svg class="wp-i" aria-hidden="true"><use href="#wi-undo"/></svg> أُعيد للتعديل بواسطة <t t-out="'الوقف' if rec.returned_by == 'waqf' else 'الاستشاري'"/> — مطلوب إعادة الإرسال</b>
                             <p t-out="rec.waqf_notes if rec.returned_by == 'waqf' else rec.consultant_notes"/>
                         </div>
                         <div t-if="rec.state == 'rejected'" class="wp-note-box bad">
-                            <b>⛔ رُفض الطلب نهائياً</b>
+                            <b><svg class="wp-i" aria-hidden="true"><use href="#wi-ban"/></svg> رُفض الطلب نهائياً</b>
                             <p t-out="rec.waqf_notes if rec.waqf_decision == 'rejected' else rec.consultant_notes"/>
                         </div>
                         <div t-if="rec.state == 'approved'" class="wp-note-box ok">
-                            <b>✅ اعتُمد الطلب<t t-if="rec.consultant_grade"> — المستوى <t t-out="rec.consultant_grade"/></t></b>
+                            <b><svg class="wp-i" aria-hidden="true"><use href="#wi-check-circle"/></svg> اعتُمد الطلب<t t-if="rec.consultant_grade"> — المستوى <t t-out="rec.consultant_grade"/></t></b>
                             <p t-if="rec.consultant_notes" t-out="rec.consultant_notes"/>
                         </div>
                         <div t-if="rec.state == 'waqf_review' and rec.consultant_notes" class="wp-note-box" style="background:var(--info-soft);border-color:#BBD8EE">
@@ -84,13 +84,13 @@
                     <div class="wp-card wp-up" style="--i:3">
                         <div class="wp-tabs">
                             <a t-attf-href="/wap/#{portal}/request/#{rec.id}?tab=files" t-attf-class="wp-tab #{'on' if tab == 'files' else ''}">
-                                📎 المرفقات <b t-out="rec.file_count"/></a>
+                                <svg class="wp-i" aria-hidden="true"><use href="#wi-paperclip"/></svg> المرفقات <b t-out="rec.file_count"/></a>
                             <a t-attf-href="/wap/#{portal}/request/#{rec.id}?tab=chat" t-attf-class="wp-tab #{'on' if tab == 'chat' else ''}">
-                                💬 المحادثة <b t-out="chat_n"/></a>
+                                <svg class="wp-i" aria-hidden="true"><use href="#wi-chat"/></svg> المحادثة <b t-out="chat_n"/></a>
                             <a t-if="portal != 'contractor'" t-attf-href="/wap/#{portal}/request/#{rec.id}?tab=notes" t-attf-class="wp-tab #{'on' if tab == 'notes' else ''}">
-                                🔒 ملاحظات داخلية <b t-out="len(notes)"/></a>
+                                <svg class="wp-i" aria-hidden="true"><use href="#wi-lock"/></svg> ملاحظات داخلية <b t-out="len(notes)"/></a>
                             <a t-attf-href="/wap/#{portal}/request/#{rec.id}?tab=timeline" t-attf-class="wp-tab #{'on' if tab == 'timeline' else ''}">
-                                🧭 السجل الزمني</a>
+                                <svg class="wp-i" aria-hidden="true"><use href="#wi-history"/></svg> السجل الزمني</a>
                         </div>
 
                         <!-- ── المرفقات ── -->
@@ -100,7 +100,7 @@
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                 <input type="hidden" name="portal" t-att-value="portal"/>
                                 <div class="wp-drop" t-att-data-max-mb="rec.type_id.max_file_mb" t-att-data-exts="rec.type_id.allowed_ext or ''">
-                                    <div class="ic">📎</div>
+                                    <div class="ic"><svg class="wp-i" aria-hidden="true"><use href="#wi-paperclip"/></svg></div>
                                     <b>
                                         <t t-if="portal == 'contractor' and rec.state == 'returned'">ارفع الملفات المعدّلة (المراجعة R<t t-out="up_rev"/>)</t>
                                         <t t-else="">اسحب الملفات هنا أو اضغط للاختيار</t>
@@ -112,7 +112,7 @@
                                 <div class="wp-picked"></div>
                                 <div class="wp-row-flex" style="margin-top:12px">
                                     <input class="wp-input wp-grow" type="text" name="file_note" maxlength="250" placeholder="ملاحظة على الملفات (اختياري)"/>
-                                    <button class="wp-btn primary" type="submit" data-needs-valid-files="1">⬆️ رفع</button>
+                                    <button class="wp-btn primary" type="submit" data-needs-valid-files="1"><svg class="wp-i" aria-hidden="true"><use href="#wi-upload"/></svg> رفع</button>
                                 </div>
                             </form>
 
@@ -134,18 +134,18 @@
                                             </div>
                                         </div>
                                         <a t-if="f.mimetype in ('application/pdf', 'image/png', 'image/jpeg', 'image/gif', 'image/webp')"
-                                           class="wp-ico-btn" title="معاينة" target="_blank" t-attf-href="/wap/file/#{f.id}?inline=1">👁️</a>
-                                        <a class="wp-ico-btn" title="تنزيل" t-attf-href="/wap/file/#{f.id}">⬇️</a>
+                                           class="wp-ico-btn" title="معاينة" target="_blank" t-attf-href="/wap/file/#{f.id}?inline=1"><svg class="wp-i" aria-hidden="true"><use href="#wi-eye"/></svg></a>
+                                        <a class="wp-ico-btn" title="تنزيل" t-attf-href="/wap/file/#{f.id}"><svg class="wp-i" aria-hidden="true"><use href="#wi-download"/></svg></a>
                                         <form t-if="f.id in deletable" method="post" t-attf-action="/wap/request/#{rec.id}/delete-file/#{f.id}" data-confirm="حذف هذا الملف؟">
                                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                             <input type="hidden" name="portal" t-att-value="portal"/>
-                                            <button class="wp-ico-btn del" type="submit" title="حذف">🗑️</button>
+                                            <button class="wp-ico-btn del" type="submit" title="حذف"><svg class="wp-i" aria-hidden="true"><use href="#wi-trash"/></svg></button>
                                         </form>
                                     </div>
                                 </t>
                             </t>
                             <div class="wp-empty" t-else="">
-                                <div class="ic">📭</div><b>لا توجد مرفقات بعد</b>
+                                <div class="ic"><svg class="wp-i" aria-hidden="true"><use href="#wi-inbox"/></svg></div><b>لا توجد مرفقات بعد</b>
                             </div>
                         </t>
 
@@ -166,21 +166,21 @@
                                         </div>
                                     </div>
                                 </t>
-                                <div class="wp-empty" t-if="not thread"><div class="ic">💬</div><b>لا توجد رسائل بعد</b></div>
+                                <div class="wp-empty" t-if="not thread"><div class="ic"><svg class="wp-i" aria-hidden="true"><use href="#wi-chat"/></svg></div><b>لا توجد رسائل بعد</b></div>
                             </div>
                             <form class="wp-compose" method="post" t-attf-action="/wap/request/#{rec.id}/message" data-nodouble="1">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                 <input type="hidden" name="portal" t-att-value="portal"/>
                                 <textarea class="wp-textarea" name="body" required="required" maxlength="4000" style="min-height:80px"
                                           placeholder="اكتب رسالة ظاهرة للمقاول والاستشاري..."></textarea>
-                                <div><button class="wp-btn primary" type="submit">✉️ إرسال الرسالة</button></div>
+                                <div><button class="wp-btn primary" type="submit"><svg class="wp-i" aria-hidden="true"><use href="#wi-send"/></svg> إرسال الرسالة</button></div>
                             </form>
                         </t>
 
                         <!-- ── ملاحظات داخلية ── -->
                         <t t-elif="tab == 'notes'">
                             <div class="wp-note-box" style="background:var(--paper)">
-                                <b>🔒 ملاحظات داخلية</b>
+                                <b><svg class="wp-i" aria-hidden="true"><use href="#wi-lock"/></svg> ملاحظات داخلية</b>
                                 <p>لا تظهر هذه الملاحظات للمقاول — للاستشاري والوقف فقط.</p>
                             </div>
                             <div class="wp-chat">
@@ -192,7 +192,7 @@
                                         <div class="txt" t-out="l.body"/>
                                     </div>
                                 </div>
-                                <div class="wp-empty" t-if="not notes"><div class="ic">🗒️</div><b>لا توجد ملاحظات داخلية</b></div>
+                                <div class="wp-empty" t-if="not notes"><div class="ic"><svg class="wp-i" aria-hidden="true"><use href="#wi-note"/></svg></div><b>لا توجد ملاحظات داخلية</b></div>
                             </div>
                             <form class="wp-compose" method="post" t-attf-action="/wap/request/#{rec.id}/message" data-nodouble="1">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
@@ -200,7 +200,7 @@
                                 <input type="hidden" name="internal" value="1"/>
                                 <textarea class="wp-textarea" name="body" required="required" maxlength="4000" style="min-height:80px"
                                           placeholder="ملاحظة داخلية..."></textarea>
-                                <div><button class="wp-btn primary" type="submit">🔒 حفظ الملاحظة</button></div>
+                                <div><button class="wp-btn primary" type="submit"><svg class="wp-i" aria-hidden="true"><use href="#wi-lock"/></svg> حفظ الملاحظة</button></div>
                             </form>
                         </t>
 
@@ -225,7 +225,7 @@
 
                     <!-- ── إجراءات المقاول ── -->
                     <div t-if="can_submit" class="wp-card wp-act wp-up" style="--i:2">
-                        <h3>📤 جاهز للإرسال؟</h3>
+                        <h3><svg class="wp-i" aria-hidden="true"><use href="#wi-send"/></svg> جاهز للإرسال؟</h3>
                         <p class="wp-muted" style="margin-top:0">
                             المرفقات المطلوبة: <b class="wp-num" t-out="n_up_files"/> من <b class="wp-num" t-out="rec.type_id.min_files"/>
                             <t t-if="n_up_files &lt; rec.type_id.min_files"><br/>أضف المرفقات من تبويب «المرفقات» أولاً.</t>
@@ -234,12 +234,12 @@
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                             <input type="hidden" name="portal" value="contractor"/>
                             <button class="wp-btn primary lg" style="width:100%" type="submit"
-                                    t-att-disabled="'disabled' if n_up_files &lt; rec.type_id.min_files else None">📤 إرسال للاعتماد</button>
+                                    t-att-disabled="'disabled' if n_up_files &lt; rec.type_id.min_files else None"><svg class="wp-i" aria-hidden="true"><use href="#wi-send"/></svg> إرسال للاعتماد</button>
                         </form>
                     </div>
 
                     <div t-if="can_resubmit" class="wp-card wp-act wp-up" style="--i:2">
-                        <h3>🔁 إعادة الإرسال</h3>
+                        <h3><svg class="wp-i" aria-hidden="true"><use href="#wi-refresh"/></svg> إعادة الإرسال</h3>
                         <p class="wp-muted" style="margin-top:0">
                             عدّل المستندات حسب الملاحظات ثم ارفعها (المراجعة R<t t-out="up_rev"/>) وأعد الإرسال.
                             <br/>ملفات المراجعة الحالية: <b class="wp-num" t-out="n_up_files"/>
@@ -249,7 +249,7 @@
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                             <input type="hidden" name="portal" value="contractor"/>
                             <button class="wp-btn accent lg" style="width:100%" type="submit"
-                                    t-att-disabled="'disabled' if n_up_files &lt; 1 else None">🔁 إعادة الإرسال</button>
+                                    t-att-disabled="'disabled' if n_up_files &lt; 1 else None"><svg class="wp-i" aria-hidden="true"><use href="#wi-refresh"/></svg> إعادة الإرسال</button>
                         </form>
                     </div>
 
@@ -257,13 +257,13 @@
                         <form method="post" t-attf-action="/wap/request/#{rec.id}/cancel" data-confirm="إلغاء هذا الطلب نهائياً؟">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                             <input type="hidden" name="portal" value="contractor"/>
-                            <button class="wp-btn ghost sm" type="submit" style="color:var(--bad)">🗑️ إلغاء الطلب</button>
+                            <button class="wp-btn ghost sm" type="submit" style="color:var(--bad)"><svg class="wp-i" aria-hidden="true"><use href="#wi-trash"/></svg> إلغاء الطلب</button>
                         </form>
                     </div>
 
                     <div t-if="portal == 'contractor' and rec.state in ('submitted', 'waqf_review')" class="wp-card wp-up" style="--i:2">
                         <div class="wp-empty" style="padding:18px 8px">
-                            <div class="ic">⏳</div>
+                            <div class="ic"><svg class="wp-i" aria-hidden="true"><use href="#wi-hourglass"/></svg></div>
                             <b t-if="rec.state == 'submitted'">بانتظار قرار الاستشاري</b>
                             <b t-else="">بانتظار اعتماد الوقف</b>
                             <p t-if="rec.deadline" class="wp-sm">آخر موعد للرد: <t t-out="rec.deadline" t-options="{'widget': 'datetime'}"/></p>
@@ -272,7 +272,7 @@
 
                     <!-- ── قرار الاستشاري: A / B / C / D ── -->
                     <div t-if="can_grade" class="wp-card wp-act wp-up" style="--i:2">
-                        <h3>🧭 قرار الاستشاري</h3>
+                        <h3><svg class="wp-i" aria-hidden="true"><use href="#wi-compass"/></svg> قرار الاستشاري</h3>
                         <form id="wp-gradeform" method="post" t-attf-action="/wap/request/#{rec.id}/grade"
                               enctype="multipart/form-data" data-nodouble="1" data-confirm="تأكيد إرسال القرار؟">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
@@ -287,7 +287,7 @@
                                 </label>
                             </div>
                             <div class="wp-note-box" t-if="rec.needs_waqf" style="background:var(--violet-soft);border-color:#D4C8EE;margin-bottom:12px">
-                                <b style="color:var(--violet)">🕌 هذا النوع يحتاج اعتماد الوقف</b>
+                                <b style="color:var(--violet)"><svg class="wp-i" aria-hidden="true"><use href="#wi-mosque"/></svg> هذا النوع يحتاج اعتماد الوقف</b>
                                 <p>عند اختيار A أو B يُحال الطلب تلقائياً لاعتماد الوقف.</p>
                             </div>
                             <div class="wp-field">
@@ -298,7 +298,7 @@
                             </div>
                             <div class="wp-field">
                                 <div class="wp-drop" style="padding:14px" t-att-data-max-mb="rec.type_id.max_file_mb" t-att-data-exts="rec.type_id.allowed_ext or ''">
-                                    <b style="font-size:14px">📎 ملفات مرفقة بالقرار (اختياري)</b>
+                                    <b style="font-size:14px"><svg class="wp-i" aria-hidden="true"><use href="#wi-paperclip"/></svg> ملفات مرفقة بالقرار (اختياري)</b>
                                     <input type="file" name="files" multiple="multiple"/>
                                 </div>
                                 <div class="wp-picked"></div>
@@ -309,14 +309,14 @@
 
                     <!-- ── قرار الوقف ── -->
                     <div t-if="can_waqf" class="wp-card wp-act wp-up" style="--i:2">
-                        <h3>🕌 قرار الوقف</h3>
+                        <h3><svg class="wp-i" aria-hidden="true"><use href="#wi-mosque"/></svg> قرار الوقف</h3>
                         <form id="wp-waqfform" method="post" t-attf-action="/wap/request/#{rec.id}/waqf-decision"
                               enctype="multipart/form-data" data-nodouble="1" data-confirm="تأكيد قرار الوقف؟">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                             <div class="wp-dec">
-                                <label style="--c:#1F9D6B"><input type="radio" name="decision" value="approved" required="required"/><span class="g">✅ اعتماد نهائي</span></label>
-                                <label style="--c:#E39A1B"><input type="radio" name="decision" value="returned"/><span class="g">↩️ إعادة للمقاول للتعديل</span></label>
-                                <label style="--c:#D0463F"><input type="radio" name="decision" value="rejected"/><span class="g">⛔ رفض</span></label>
+                                <label style="--c:#1F9D6B"><input type="radio" name="decision" value="approved" required="required"/><span class="g"><svg class="wp-i" aria-hidden="true"><use href="#wi-check-circle"/></svg> اعتماد نهائي</span></label>
+                                <label style="--c:#E39A1B"><input type="radio" name="decision" value="returned"/><span class="g"><svg class="wp-i" aria-hidden="true"><use href="#wi-undo"/></svg> إعادة للمقاول للتعديل</span></label>
+                                <label style="--c:#D0463F"><input type="radio" name="decision" value="rejected"/><span class="g"><svg class="wp-i" aria-hidden="true"><use href="#wi-ban"/></svg> رفض</span></label>
                             </div>
                             <div class="wp-field">
                                 <label for="w-notes">الملاحظات</label>
@@ -329,7 +329,7 @@
 
                     <!-- ── ملخص قرارات للمراجعين بعد اتخاذها ── -->
                     <div t-if="portal != 'contractor' and not can_grade and not can_waqf and rec.consultant_grade" class="wp-card wp-up" style="--i:2">
-                        <h3>🧾 القرارات المسجّلة</h3>
+                        <h3><svg class="wp-i" aria-hidden="true"><use href="#wi-clipboard"/></svg> القرارات المسجّلة</h3>
                         <div class="wp-mini">
                             <t t-call="waqf_approval_portal.wap_seal"><t t-set="g" t-value="rec.consultant_grade"/></t>
                             <div>
@@ -339,7 +339,7 @@
                             </div>
                         </div>
                         <div class="wp-mini" t-if="rec.waqf_decision">
-                            <span class="wp-seal" style="--c:var(--violet);--s:46px">🕌</span>
+                            <span class="wp-seal" style="--c:var(--violet);--s:46px"><svg class="wp-i" aria-hidden="true"><use href="#wi-mosque"/></svg></span>
                             <div>
                                 <div class="t">الوقف: <t t-out="rec.waqf_user_id.name"/></div>
                                 <div class="wp-sm wp-muted">
@@ -352,9 +352,9 @@
 
                     <!-- ── بيانات الطلب ── -->
                     <div class="wp-card wp-up" style="--i:4">
-                        <h3>📋 بيانات الطلب</h3>
+                        <h3><svg class="wp-i" aria-hidden="true"><use href="#wi-clipboard"/></svg> بيانات الطلب</h3>
                         <div class="wp-meta">
-                            <div><span class="k">النوع</span><span class="v"><t t-out="rec.type_id.icon"/> <t t-out="rec.type_id.name"/></span></div>
+                            <div><span class="k">النوع</span><span class="v"><svg class="wp-i" aria-hidden="true" style="color:var(--brand-2)"><use t-att-href="'#wi-' + (rec.type_id.icon or 'file')"/></svg> <t t-out="rec.type_id.name"/></span></div>
                             <div><span class="k">العائلة</span><span class="v" t-out="rec.family_id.name"/></div>
                             <div><span class="k">البرنامج</span><span class="v" t-out="PROGRAM_LABELS.get(rec.program)"/></div>
                             <div><span class="k">المسجد</span><span class="v"><t t-out="rec.mosque_id.name"/></span></div>

@@ -170,7 +170,7 @@
                             </span>
                             <span t-if="record.needs_waqf.raw_value" class="badge text-bg-info">الوقف</span>
                             <span class="badge text-bg-light">R<field name="revision"/></span>
-                            <span class="badge text-bg-light">📎 <field name="file_count"/></span>
+                            <span class="badge text-bg-light"><i class="fa fa-paperclip" title="المرفقات"/> <field name="file_count"/></span>
                         </div>
                     </t>
                 </templates>

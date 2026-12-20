@@ -18,7 +18,7 @@
                         <t t-if="f_state != 'all'">· <t t-out="STATE_FILTERS[f_state]"/></t>
                     </div>
                 </div>
-                <a t-if="portal == 'contractor'" class="wp-btn primary lg" href="/wap/contractor/new">＋ طلب اعتماد جديد</a>
+                <a t-if="portal == 'contractor'" class="wp-btn primary lg" href="/wap/contractor/new"><svg class="wp-i" aria-hidden="true"><use href="#wi-plus"/></svg> طلب اعتماد جديد</a>
             </div>
 
             <!-- شرائح الحالة -->
@@ -36,7 +36,7 @@
             <!-- بحث وتصفية -->
             <form class="wp-filters wp-up" style="--i:2" method="get" t-attf-action="/wap/#{portal}/requests">
                 <input type="hidden" name="state" t-att-value="f_state"/>
-                <input type="search" name="q" t-att-value="f_q" placeholder="🔍 ابحث برقم الطلب أو العنوان أو المرجع..."/>
+                <input type="search" name="q" t-att-value="f_q" placeholder="ابحث برقم الطلب أو العنوان أو المرجع..."/>
                 <select name="type_id" aria-label="نوع الاعتماد">
                     <option value="">كل الأنواع</option>
                     <t t-foreach="families" t-as="fm">
@@ -72,10 +72,10 @@
             </div>
             <div class="wp-card wp-up" t-else="">
                 <div class="wp-empty">
-                    <div class="ic">🗂️</div>
+                    <div class="ic"><svg class="wp-i" aria-hidden="true"><use href="#wi-list"/></svg></div>
                     <b>لا توجد طلبات مطابقة</b>
                     <p>جرّب تغيير عوامل التصفية<t t-if="portal == 'contractor'"> أو ابدأ بطلب اعتماد جديد</t>.</p>
-                    <a t-if="portal == 'contractor'" class="wp-btn primary" href="/wap/contractor/new">＋ طلب جديد</a>
+                    <a t-if="portal == 'contractor'" class="wp-btn primary" href="/wap/contractor/new"><svg class="wp-i" aria-hidden="true"><use href="#wi-plus"/></svg> طلب جديد</a>
                 </div>
             </div>
 
@@ -114,8 +114,8 @@
                             <div class="wp-field">
                                 <label>البرنامج</label>
                                 <div class="wp-prog">
-                                    <label><input type="radio" name="program" value="rehab" checked="checked"/><span>🕌 تأهيل المساجد</span></label>
-                                    <label><input type="radio" name="program" value="development"/><span>🏗️ تطوير المساجد</span></label>
+                                    <label><input type="radio" name="program" value="rehab" checked="checked"/><span><svg class="wp-i" aria-hidden="true"><use href="#wi-mosque"/></svg> تأهيل المساجد</span></label>
+                                    <label><input type="radio" name="program" value="development"/><span><svg class="wp-i" aria-hidden="true"><use href="#wi-hardhat"/></svg> تطوير المساجد</span></label>
                                 </div>
                             </div>
                             <div class="wp-field" style="margin:0">
@@ -123,11 +123,11 @@
                                 <div class="wp-typepick">
                                     <t t-foreach="families" t-as="fm">
                                         <div class="wp-famh" style="grid-column:1/-1" t-att-data-fam="fm['family'].id">
-                                            <span t-out="fm['family'].icon or '📁'"/> <t t-out="fm['family'].name"/>
+                                            <svg class="wp-i" aria-hidden="true"><use t-att-href="'#wi-' + (fm['family'].icon or 'folder')"/></svg> <t t-out="fm['family'].name"/>
                                         </div>
                                         <label t-foreach="fm['types']" t-as="ty"
                                                t-att-data-program="ty.program" t-att-data-fam="fm['family'].id"
-                                               t-att-data-name="ty.name" t-att-data-icon="ty.icon or '📄'"
+                                               t-att-data-name="ty.name" t-att-data-icon="ty.icon or 'file'"
                                                t-att-data-waqf="'1' if ty.require_waqf_approval else '0'"
                                                t-att-data-sla="str(ty.sla_days)" t-att-data-minfiles="str(ty.min_files)"
                                                t-att-data-maxmb="str(ty.max_file_mb)" t-att-data-exts="ty.allowed_ext or ''"
@@ -136,7 +136,7 @@
                                             <input type="radio" name="type_id" t-att-value="ty.id"
                                                    t-att-checked="'checked' if pre_type == ty.id else None"/>
                                             <span class="o">
-                                                <span class="i" t-out="ty.icon or '📄'"/>
+                                                <span class="i"><svg class="wp-i" aria-hidden="true"><use t-att-href="'#wi-' + (ty.icon or 'file')"/></svg></span>
                                                 <span>
                                                     <b t-out="ty.name"/>
                                                     <span t-if="ty.require_waqf_approval" class="wp-tag waqf" style="display:block;width:max-content;margin-top:3px">+ الوقف</span>
@@ -165,7 +165,7 @@
                                             <t t-out="ms.name"/><t t-if="ms.code"> (<t t-out="ms.code"/>)</t>
                                         </option>
                                     </select>
-                                    <div class="hint" t-if="not mosques">⚠️ لم تُكلَّف بأي مسجد بعد — تواصل مع مسؤول النظام.</div>
+                                    <div class="hint" t-if="not mosques"><svg class="wp-i" aria-hidden="true"><use href="#wi-alert"/></svg> لم تُكلَّف بأي مسجد بعد — تواصل مع مسؤول النظام.</div>
                                 </div>
                                 <div class="wp-field">
                                     <label for="f-ref">المرجع (اختياري)</label>
@@ -184,7 +184,7 @@
                         <div class="wp-card wp-up" style="--i:4">
                             <h3>③ المرفقات</h3>
                             <div class="wp-drop" data-max-mb="25" data-exts="">
-                                <div class="ic">📎</div>
+                                <div class="ic"><svg class="wp-i" aria-hidden="true"><use href="#wi-paperclip"/></svg></div>
                                 <b>اسحب الملفات هنا أو اضغط للاختيار</b>
                                 <span class="wp-muted wp-sm">يمكنك إضافة المزيد من الملفات لاحقاً قبل الإرسال</span>
                                 <input type="file" name="files" multiple="multiple"/>
@@ -197,8 +197,8 @@
                         </div>
 
                         <div class="wp-row-flex wp-wrap wp-up" style="--i:5">
-                            <button class="wp-btn primary lg" type="submit" name="action" value="submit" data-needs-valid-files="1">📤 إرسال للاعتماد</button>
-                            <button class="wp-btn lg" type="submit" name="action" value="draft" data-needs-valid-files="1">💾 حفظ كمسودة</button>
+                            <button class="wp-btn primary lg" type="submit" name="action" value="submit" data-needs-valid-files="1"><svg class="wp-i" aria-hidden="true"><use href="#wi-send"/></svg> إرسال للاعتماد</button>
+                            <button class="wp-btn lg" type="submit" name="action" value="draft" data-needs-valid-files="1"><svg class="wp-i" aria-hidden="true"><use href="#wi-save"/></svg> حفظ كمسودة</button>
                             <a class="wp-btn ghost lg" href="/wap/contractor">إلغاء</a>
                         </div>
                     </div>
@@ -207,18 +207,18 @@
                     <aside class="wp-info-sticky wp-up" style="--i:3" id="wp-type-info">
                         <div class="wp-card empty">
                             <div class="wp-empty" style="padding:30px 10px">
-                                <div class="ic">🧾</div>
+                                <div class="ic"><svg class="wp-i" aria-hidden="true"><use href="#wi-clipboard"/></svg></div>
                                 <b>اختر نوع الاعتماد</b>
                                 <p style="margin:6px 0 0">ستظهر هنا شروط النوع: المهلة، المرفقات، وهل يحتاج اعتماد الوقف.</p>
                             </div>
                         </div>
                         <div class="wp-card full wp-hide">
                             <h3><span data-f="icon"/> <span data-f="name"/></h3>
-                            <div class="wp-rule"><span class="i">🕌</span><div><b>اعتماد الوقف</b><div class="wp-muted wp-sm" data-f="waqf"/></div></div>
-                            <div class="wp-rule"><span class="i">⏱️</span><div><b>مهلة رد الاستشاري</b><div class="wp-muted wp-sm" data-f="sla"/></div></div>
-                            <div class="wp-rule"><span class="i">📎</span><div><b>المرفقات المطلوبة</b><div class="wp-muted wp-sm"><span data-f="minfiles"/> · <span data-f="maxmb"/></div></div></div>
-                            <div class="wp-rule"><span class="i">🧩</span><div><b>الامتدادات المسموحة</b><div class="wp-muted wp-sm" data-f="exts"/></div></div>
-                            <div class="wp-rule"><span class="i">🔁</span><div><b>إعادة الإرسال (المستوى C)</b><div class="wp-muted wp-sm" data-f="rev"/></div></div>
+                            <div class="wp-rule"><span class="i"><svg class="wp-i" aria-hidden="true"><use href="#wi-mosque"/></svg></span><div><b>اعتماد الوقف</b><div class="wp-muted wp-sm" data-f="waqf"/></div></div>
+                            <div class="wp-rule"><span class="i"><svg class="wp-i" aria-hidden="true"><use href="#wi-timer"/></svg></span><div><b>مهلة رد الاستشاري</b><div class="wp-muted wp-sm" data-f="sla"/></div></div>
+                            <div class="wp-rule"><span class="i"><svg class="wp-i" aria-hidden="true"><use href="#wi-paperclip"/></svg></span><div><b>المرفقات المطلوبة</b><div class="wp-muted wp-sm"><span data-f="minfiles"/> · <span data-f="maxmb"/></div></div></div>
+                            <div class="wp-rule"><span class="i"><svg class="wp-i" aria-hidden="true"><use href="#wi-puzzle"/></svg></span><div><b>الامتدادات المسموحة</b><div class="wp-muted wp-sm" data-f="exts"/></div></div>
+                            <div class="wp-rule"><span class="i"><svg class="wp-i" aria-hidden="true"><use href="#wi-refresh"/></svg></span><div><b>إعادة الإرسال (المستوى C)</b><div class="wp-muted wp-sm" data-f="rev"/></div></div>
                             <div class="wp-note-box" style="margin:14px 0 0"><b>تعليمات</b><p data-f="ins"/></div>
                         </div>
                     </aside>

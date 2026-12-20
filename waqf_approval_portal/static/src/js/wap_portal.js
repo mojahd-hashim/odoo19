@@ -5,6 +5,18 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
+  /* ── أيقونة SVG من المكتبة المضمّنة في الصفحة ── */
+  function icon(name) {
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'wp-i');
+    svg.setAttribute('aria-hidden', 'true');
+    var use = document.createElementNS(NS, 'use');
+    use.setAttribute('href', '#wi-' + name);
+    svg.appendChild(use);
+    return svg;
+  }
+
   /* ── عدّاد تصاعدي للأرقام ── */
   function countUp(el) {
     var target = parseFloat(el.getAttribute('data-count'));
@@ -90,7 +102,8 @@
           var row = document.createElement('div');
           if (problem) { row.className = 'bad'; bad = true; }
           var n = document.createElement('span');
-          n.textContent = '📎 ' + f.name;
+          n.appendChild(icon('paperclip'));
+          n.appendChild(document.createTextNode(' ' + f.name));
           var s = document.createElement('span');
           s.className = 's';
           s.textContent = problem || human(f.size);
@@ -148,7 +161,9 @@
       empty.classList.add('wp-hide'); full.classList.remove('wp-hide');
       var d = function (k) { return label.getAttribute('data-' + k) || ''; };
       $('[data-f=name]', info).textContent = d('name');
-      $('[data-f=icon]', info).textContent = d('icon');
+      var ic = $('[data-f=icon]', info);
+      ic.textContent = '';
+      ic.appendChild(icon(d('icon') || 'file'));
       $('[data-f=waqf]', info).textContent = d('waqf') === '1' ? 'نعم — بعد الاستشاري' : 'لا — يكفي الاستشاري';
       $('[data-f=sla]', info).textContent = d('sla') !== '0' ? d('sla') + ' أيام' : 'بدون مهلة';
       $('[data-f=minfiles]', info).textContent = d('minfiles') + ' مرفق على الأقل';

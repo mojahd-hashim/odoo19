@@ -24,6 +24,8 @@
         </xpath>
         <xpath expr="//t[@t-out='0']" position="replace">
 
+            <t t-call="waqf_approval_portal.wap_icons"/>
+
             <!-- ── شاشات بدون هوية بوابة (المدخل) ── -->
             <div t-if="bare" class="wp-root" data-portal="consultant">
                 <t t-out="0"/>
@@ -34,8 +36,9 @@
 
                 <div class="wp-toast" t-if="flash">
                     <div t-att-class="'err' if flash['kind'] == 'err' else ''">
-                        <span t-out="('✅ ' if flash['kind'] == 'ok' else '⚠️ ') + flash['text']"/>
-                        <button type="button" aria-label="إغلاق">✕</button>
+                        <svg class="wp-i" aria-hidden="true"><use t-att-href="'#wi-check-circle' if flash['kind'] == 'ok' else '#wi-alert'"/></svg>
+                        <span t-out="flash['text']"/>
+                        <button type="button" aria-label="إغلاق"><svg class="wp-i" aria-hidden="true"><use href="#wi-x"/></svg></button>
                     </div>
                 </div>
 
@@ -44,7 +47,7 @@
                     <header class="wp-top">
                         <div class="wp-top-in">
                             <a class="wp-brand" href="/wap/contractor">
-                                <span class="wp-mark" t-out="P['icon']"/>
+                                <span class="wp-mark"><svg class="wp-i" aria-hidden="true"><use t-att-href="'#wi-' + (P['icon'] or 'file')"/></svg></span>
                                 <span class="wp-brand-t"><b t-out="P['title']"/><span>اعتمادات التأهيل والتطوير</span></span>
                             </a>
                             <nav class="wp-nav">
@@ -54,7 +57,7 @@
                                     تحتاج إجراءً
                                     <b t-if="action_count" class="wp-num" style="background:var(--accent);color:var(--hero-1);border-radius:99px;padding:0 8px;font-size:12px;margin-inline-start:4px" t-out="action_count"/>
                                 </a>
-                                <a href="/wap/contractor/new" t-att-class="'on' if nav == 'new' else ''">＋ طلب جديد</a>
+                                <a href="/wap/contractor/new" t-att-class="'on' if nav == 'new' else ''"><svg class="wp-i" aria-hidden="true"><use href="#wi-plus"/></svg> طلب جديد</a>
                             </nav>
                             <div class="wp-user">
                                 <t t-call="waqf_approval_portal.wap_switcher"/>
@@ -71,22 +74,22 @@
                 <div t-else="" class="wp-shell-side">
                     <aside class="wp-side">
                         <a class="wp-brand" t-attf-href="/wap/#{portal}">
-                            <span class="wp-mark" t-out="P['icon']"/>
+                            <span class="wp-mark"><svg class="wp-i" aria-hidden="true"><use t-att-href="'#wi-' + (P['icon'] or 'file')"/></svg></span>
                             <span class="wp-brand-t"><b t-out="P['title']"/><span>اعتمادات التأهيل والتطوير</span></span>
                         </a>
                         <nav class="wp-side-nav">
                             <a t-attf-href="/wap/#{portal}" t-att-class="'on' if nav == 'dashboard' else ''">
-                                <span class="ic">📊</span> <t t-out="'غرفة المراجعة' if portal == 'consultant' else 'مكتب الاعتماد'"/>
+                                <span class="ic"><svg class="wp-i" aria-hidden="true"><use href="#wi-dashboard"/></svg></span> <t t-out="'غرفة المراجعة' if portal == 'consultant' else 'مكتب الاعتماد'"/>
                             </a>
                             <a t-attf-href="/wap/#{portal}/requests?state=action" t-att-class="'on' if nav == 'action' else ''">
-                                <span class="ic">⏳</span> <t t-out="'بانتظار قرارك'"/>
+                                <span class="ic"><svg class="wp-i" aria-hidden="true"><use href="#wi-hourglass"/></svg></span> <t t-out="'بانتظار قرارك'"/>
                                 <b class="cnt wp-num" t-if="action_count" t-out="action_count"/>
                             </a>
                             <a t-attf-href="/wap/#{portal}/requests" t-att-class="'on' if nav == 'requests' else ''">
-                                <span class="ic">🗂️</span> كل الطلبات
+                                <span class="ic"><svg class="wp-i" aria-hidden="true"><use href="#wi-list"/></svg></span> كل الطلبات
                             </a>
                             <a t-attf-href="/wap/#{portal}/requests?state=late" t-att-class="'on' if nav == 'late' else ''">
-                                <span class="ic">🚨</span> المتأخرة
+                                <span class="ic"><svg class="wp-i" aria-hidden="true"><use href="#wi-alert"/></svg></span> المتأخرة
                             </a>
                         </nav>
                         <div class="wp-side-foot">
@@ -109,13 +112,68 @@
     <!-- مبدّل البوابات (يظهر فقط لمن لديه أكثر من دور) -->
     <template id="wap_switcher" name="مبدّل البوابات">
         <details class="wp-switch" t-if="len(my_portals) &gt; 1">
-            <summary>⇄ تبديل البوابة</summary>
+            <summary><svg class="wp-i" aria-hidden="true"><use href="#wi-swap"/></svg> تبديل البوابة</summary>
             <div class="wp-menu">
                 <a t-foreach="my_portals" t-as="mp" t-attf-href="/wap/#{mp['key']}">
-                    <t t-out="mp['icon']"/> <t t-out="mp['title']"/>
+                    <svg class="wp-i" aria-hidden="true"><use t-att-href="'#wi-' + (mp['icon'] or 'file')"/></svg> <t t-out="mp['title']"/>
                 </a>
             </div>
         </details>
+    </template>
+
+    <!-- ════════ مكتبة الأيقونات (SVG) — تُستخدم عبر <svg class="wp-i"><use href="#wi-الاسم"/></svg> ════════ -->
+    <template id="wap_icons" name="مكتبة الأيقونات">
+        <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+            <symbol id="wi-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+            <symbol id="wi-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.1L3.5 17.2a1.8 1.8 0 0 0 2.6 2.6l5.8-5.8a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></symbol>
+            <symbol id="wi-layers" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+            <symbol id="wi-ruler" viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></symbol>
+            <symbol id="wi-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></symbol>
+            <symbol id="wi-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></symbol>
+            <symbol id="wi-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 2-2 0-1.3-1-1.6-1-2.8 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></symbol>
+            <symbol id="wi-cube" viewBox="0 0 24 24"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="m4 7 8 4 8-4M12 11v10"/></symbol>
+            <symbol id="wi-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+            <symbol id="wi-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+            <symbol id="wi-hardhat" viewBox="0 0 24 24"><path d="M3 17h18M5 17a7 7 0 0 1 14 0M10 10V5h4v5M3 20h18"/></symbol>
+            <symbol id="wi-mosque" viewBox="0 0 24 24"><path d="M4 21V12h16v9"/><path d="M12 4c-3 1.5-5 4-5 8h10c0-4-2-6.5-5-8z"/><path d="M12 2v2M9 21v-4a3 3 0 0 1 6 0v4"/></symbol>
+            <symbol id="wi-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></symbol>
+            <symbol id="wi-send" viewBox="0 0 24 24"><path d="m21 3-9.5 18-2.5-8-8-2.5z"/><path d="m21 3-12 10"/></symbol>
+            <symbol id="wi-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+            <symbol id="wi-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></symbol>
+            <symbol id="wi-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+            <symbol id="wi-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+            <symbol id="wi-hourglass" viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 4 4 6 4 9s-4 5-4 9M16 3c0 4-4 6-4 9s4 5 4 9"/></symbol>
+            <symbol id="wi-alert" viewBox="0 0 24 24"><path d="M10.3 4 2.7 17.5a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 4a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/></symbol>
+            <symbol id="wi-paperclip" viewBox="0 0 24 24"><path d="m20 11-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7L9.2 17.2a1.7 1.7 0 0 1-2.4-2.4L14.5 7"/></symbol>
+            <symbol id="wi-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.7A8 8 0 1 1 21 12z"/></symbol>
+            <symbol id="wi-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+            <symbol id="wi-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></symbol>
+            <symbol id="wi-upload" viewBox="0 0 24 24"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 20h14"/></symbol>
+            <symbol id="wi-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+            <symbol id="wi-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+            <symbol id="wi-inbox" viewBox="0 0 24 24"><path d="M3 13h5l1 3h6l1-3h5"/><path d="M5.5 5h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z"/></symbol>
+            <symbol id="wi-note" viewBox="0 0 24 24"><path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5"/></symbol>
+            <symbol id="wi-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/></symbol>
+            <symbol id="wi-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+            <symbol id="wi-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/></symbol>
+            <symbol id="wi-clipboard" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></symbol>
+            <symbol id="wi-award" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/></symbol>
+            <symbol id="wi-trend" viewBox="0 0 24 24"><path d="M3 17 9 11l4 4 8-9"/><path d="M15 6h6v6"/></symbol>
+            <symbol id="wi-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+            <symbol id="wi-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+            <symbol id="wi-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+            <symbol id="wi-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+            <symbol id="wi-swap" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
+            <symbol id="wi-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+            <symbol id="wi-logout" viewBox="0 0 24 24"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></symbol>
+            <symbol id="wi-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+            <symbol id="wi-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></symbol>
+            <symbol id="wi-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+            <symbol id="wi-zap" viewBox="0 0 24 24"><path d="M13 3 5 13h6l-1 8 8-10h-6z"/></symbol>
+            <symbol id="wi-history" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2L4 8M4 3v5h5"/><path d="M12 8v4l3 2"/></symbol>
+            <symbol id="wi-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></symbol>
+            <symbol id="wi-puzzle" viewBox="0 0 24 24"><path d="M10 4a2 2 0 1 1 4 0v2h4v4h-2a2 2 0 1 0 0 4h2v4h-4v-2a2 2 0 1 0-4 0v2H6v-4h2a2 2 0 1 0 0-4H6V6h4z"/></symbol>
+        </svg>
     </template>
 
     <!-- ════════ المدخل: اختيار البوابة ════════ -->
@@ -125,15 +183,15 @@
             <t t-set="title" t-value="'اختر بوابتك'"/>
             <div class="wp-center">
                 <div class="wp-choose">
-                    <h1 class="wp-up">أهلاً <t t-out="me.name"/> 👋</h1>
+                    <h1 class="wp-up">أهلاً <t t-out="me.name"/></h1>
                     <p class="wp-up" style="--i:1">لديك أكثر من دور في نظام الاعتمادات — اختر البوابة التي تريد العمل عليها</p>
                     <div class="wp-pgrid">
                         <a t-foreach="my_portals" t-as="mp" t-attf-href="/wap/#{mp['key']}"
                            class="wp-pc wp-up" t-att-data-portal="mp['key']" t-attf-style="--i:#{mp_index + 2}">
-                            <span class="big" t-out="mp['icon']"/>
+                            <span class="big"><svg class="wp-i" aria-hidden="true"><use t-att-href="'#wi-' + (mp['icon'] or 'file')"/></svg></span>
                             <h2 t-out="mp['title']"/>
                             <p t-out="mp['tagline']"/>
-                            <span class="go">ادخل ←</span>
+                            <span class="go">ادخل <svg class="wp-i" aria-hidden="true"><use href="#wi-arrow-left"/></svg></span>
                         </a>
                     </div>
                 </div>
@@ -148,7 +206,7 @@
             <div class="wp-center">
                 <div class="wp-card" style="max-width:520px;text-align:center">
                     <div class="wp-empty">
-                        <div class="ic">🔒</div>
+                        <div class="ic"><svg class="wp-i" aria-hidden="true"><use href="#wi-lock"/></svg></div>
                         <b>حسابك غير مفعّل على بوابة الاعتمادات</b>
                         <p>تواصل مع مدير النظام لإضافتك إلى جهة (مقاول / استشاري) ومنحك الصلاحية المناسبة.</p>
                         <a class="wp-btn primary" href="/web/session/logout?redirect=/wap">تسجيل الخروج</a>
@@ -181,13 +239,13 @@
         <a t-attf-href="/wap/#{portal}/requests?type_id=#{tc['type'].id}" class="wp-type wp-up"
            t-attf-style="--c:#{tc['type'].color or '#237292'};--i:#{idx or 0}">
             <div class="wp-type-h">
-                <span class="wp-type-ic" t-out="tc['type'].icon or '📄'"/>
+                <span class="wp-type-ic"><svg class="wp-i" aria-hidden="true"><use t-att-href="'#wi-' + (tc['type'].icon or 'file')"/></svg></span>
                 <div>
                     <div class="wp-type-n" t-out="tc['type'].name"/>
                     <div class="wp-type-tags">
                         <span class="wp-tag waqf" t-if="tc['type'].require_waqf_approval">+ اعتماد الوقف</span>
                         <span class="wp-tag" t-if="tc['type'].program != 'both'" t-out="PROGRAM_LABELS.get(tc['type'].program)"/>
-                        <span class="wp-tag late" t-if="tc['late']">⏰ متأخر <t t-out="tc['late']"/></span>
+                        <span class="wp-tag late" t-if="tc['late']"><svg class="wp-i" aria-hidden="true"><use href="#wi-clock"/></svg> متأخر <t t-out="tc['late']"/></span>
                     </div>
                 </div>
                 <div class="wp-type-total"><b class="wp-num" t-out="tc['total']"/><span>طلب</span></div>
@@ -203,16 +261,17 @@
             </div>
             <div class="wp-type-act" t-if="portal == 'contractor'">
                 <span class="wp-btn sm primary" t-attf-data-href="/wap/contractor/new?type_id=#{tc['type'].id}"
-                      onclick="event.preventDefault();event.stopPropagation();window.location=this.getAttribute('data-href')">＋ طلب جديد</span>
+                      onclick="event.preventDefault();event.stopPropagation();window.location=this.getAttribute('data-href')"><svg class="wp-i" aria-hidden="true"><use href="#wi-plus"/></svg> طلب جديد</span>
             </div>
         </a>
     </template>
 
     <!-- كل العائلات بأنواعها: param data -->
     <template id="wap_families" name="لوحة الأنواع حسب العائلة">
+        <div class="wp-fams" t-if="data['families']">
         <div class="wp-family" t-foreach="data['families']" t-as="fm">
             <div class="wp-fam-h" t-attf-style="--c:#{fm['family'].color or '#237292'}">
-                <span class="wp-fam-ic" t-out="fm['family'].icon or '📁'"/>
+                <span class="wp-fam-ic"><svg class="wp-i" aria-hidden="true"><use t-att-href="'#wi-' + (fm['family'].icon or 'folder')"/></svg></span>
                 <div>
                     <h3 t-out="fm['family'].name"/>
                     <div class="meta">
@@ -231,8 +290,9 @@
                 </t>
             </div>
         </div>
+        </div>
         <div class="wp-empty" t-if="not data['families']">
-            <div class="ic">🗃️</div><b>لا توجد أنواع اعتماد مُعرّفة بعد</b>
+            <div class="ic"><svg class="wp-i" aria-hidden="true"><use href="#wi-folder"/></svg></div><b>لا توجد أنواع اعتماد مُعرّفة بعد</b>
             <p>يضيفها مسؤول النظام من الإعدادات.</p>
         </div>
     </template>
@@ -241,25 +301,25 @@
     <template id="wap_req_row" name="صف طلب">
         <a t-attf-href="/wap/#{portal}/request/#{r.id}" class="wp-req wp-up"
            t-attf-style="--c:#{r.type_id.color or '#888'};--i:#{idx or 0}">
-            <div class="wp-req-ic" t-out="r.type_id.icon or '📄'"/>
+            <div class="wp-req-ic"><svg class="wp-i" aria-hidden="true"><use t-att-href="'#wi-' + (r.type_id.icon or 'file')"/></svg></div>
             <div style="min-width:0">
                 <div class="wp-req-t" t-out="r.title"/>
                 <div class="wp-req-m">
                     <span class="ref" t-out="r.name"/>
-                    <span>🕌 <t t-out="r.mosque_id.name"/></span>
+                    <span><svg class="wp-i" aria-hidden="true"><use href="#wi-mosque"/></svg> <t t-out="r.mosque_id.name"/></span>
                     <span t-out="r.type_id.name"/>
                     <span t-if="r.revision">R<t t-out="r.revision"/></span>
-                    <span t-if="r.file_count">📎 <t t-out="r.file_count"/></span>
-                    <span t-if="portal != 'contractor' and r.contractor_party_id">🏗️ <t t-out="r.contractor_party_id.name"/></span>
+                    <span t-if="r.file_count"><svg class="wp-i" aria-hidden="true"><use href="#wi-paperclip"/></svg> <t t-out="r.file_count"/></span>
+                    <span t-if="portal != 'contractor' and r.contractor_party_id"><svg class="wp-i" aria-hidden="true"><use href="#wi-hardhat"/></svg> <t t-out="r.contractor_party_id.name"/></span>
                     <span t-out="r.create_date.strftime('%Y/%m/%d')"/>
                 </div>
             </div>
             <div class="wp-req-end">
                 <t t-if="r.state in ('submitted', 'waqf_review') and r.deadline">
                     <span t-attf-class="wp-sla #{'late' if r.is_late else ('soon' if r.sla_hours_left &lt; 24 else '')}">
-                        <t t-if="r.is_late">⏰ متأخر</t>
-                        <t t-elif="r.sla_hours_left &lt; 24">⏳ أقل من يوم</t>
-                        <t t-else="">⏳ <t t-out="r.sla_hours_left // 24"/> يوم</t>
+                        <t t-if="r.is_late"><svg class="wp-i" aria-hidden="true"><use href="#wi-clock"/></svg> متأخر</t>
+                        <t t-elif="r.sla_hours_left &lt; 24"><svg class="wp-i" aria-hidden="true"><use href="#wi-hourglass"/></svg> أقل من يوم</t>
+                        <t t-else=""><svg class="wp-i" aria-hidden="true"><use href="#wi-hourglass"/></svg> <t t-out="r.sla_hours_left // 24"/> يوم</t>
                     </span>
                 </t>
                 <t t-if="r.consultant_grade">

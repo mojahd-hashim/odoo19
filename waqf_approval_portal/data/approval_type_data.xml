@@ -8,21 +8,21 @@
             <field name="name">أوامر العمل</field>
             <field name="code">WO</field>
             <field name="sequence">10</field>
-            <field name="icon">🛠️</field>
+            <field name="icon">wrench</field>
             <field name="color">#0E6B7A</field>
         </record>
         <record id="wap_family_samples" model="wap.approval.type">
             <field name="name">اعتماد العينات</field>
             <field name="code">SMP</field>
             <field name="sequence">20</field>
-            <field name="icon">🧱</field>
+            <field name="icon">layers</field>
             <field name="color">#B9791F</field>
         </record>
         <record id="wap_family_documents" model="wap.approval.type">
             <field name="name">الوثائق والمخططات</field>
             <field name="code">DOC</field>
             <field name="sequence">30</field>
-            <field name="icon">📐</field>
+            <field name="icon">ruler</field>
             <field name="color">#3C5A99</field>
         </record>
 
@@ -32,7 +32,7 @@
             <field name="code">WO-START</field>
             <field name="parent_id" ref="wap_family_work_orders"/>
             <field name="sequence">10</field>
-            <field name="icon">🚦</field>
+            <field name="icon">play</field>
             <field name="color">#0E6B7A</field>
             <field name="require_waqf_approval" eval="True"/>
             <field name="sla_days">3</field>
@@ -44,7 +44,7 @@
             <field name="code">WO-HAND</field>
             <field name="parent_id" ref="wap_family_work_orders"/>
             <field name="sequence">20</field>
-            <field name="icon">🏁</field>
+            <field name="icon">flag</field>
             <field name="color">#0E6B7A</field>
             <field name="require_waqf_approval" eval="True"/>
             <field name="sla_days">5</field>
@@ -58,7 +58,7 @@
             <field name="code">SMP-MAT</field>
             <field name="parent_id" ref="wap_family_samples"/>
             <field name="sequence">10</field>
-            <field name="icon">🎨</field>
+            <field name="icon">palette</field>
             <field name="color">#B9791F</field>
             <field name="require_waqf_approval" eval="False"/>
             <field name="sla_days">4</field>
@@ -69,7 +69,7 @@
             <field name="code">SMP-MOCK</field>
             <field name="parent_id" ref="wap_family_samples"/>
             <field name="sequence">20</field>
-            <field name="icon">🧩</field>
+            <field name="icon">cube</field>
             <field name="color">#B9791F</field>
             <field name="require_waqf_approval" eval="True"/>
             <field name="sla_days">5</field>
@@ -82,7 +82,7 @@
             <field name="code">DOC-SHOP</field>
             <field name="parent_id" ref="wap_family_documents"/>
             <field name="sequence">10</field>
-            <field name="icon">📏</field>
+            <field name="icon">ruler</field>
             <field name="color">#3C5A99</field>
             <field name="require_waqf_approval" eval="False"/>
             <field name="sla_days">7</field>
@@ -94,7 +94,7 @@
             <field name="code">DOC-ASB</field>
             <field name="parent_id" ref="wap_family_documents"/>
             <field name="sequence">20</field>
-            <field name="icon">🗂️</field>
+            <field name="icon">folder</field>
             <field name="color">#3C5A99</field>
             <field name="require_waqf_approval" eval="True"/>
             <field name="sla_days">7</field>
@@ -106,7 +106,7 @@
             <field name="code">DOC-WAR</field>
             <field name="parent_id" ref="wap_family_documents"/>
             <field name="sequence">30</field>
-            <field name="icon">🛡️</field>
+            <field name="icon">shield</field>
             <field name="color">#3C5A99</field>
             <field name="require_waqf_approval" eval="False"/>
             <field name="sla_days">5</field>

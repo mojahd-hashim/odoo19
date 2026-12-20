@@ -24,20 +24,20 @@ _logger = logging.getLogger(__name__)
 PAGE_SIZE = 15
 MAX_FILES_PER_UPLOAD = 15
 INLINE_MIMES = ('image/png', 'image/jpeg', 'image/gif', 'image/webp', 'application/pdf')
-ASSET_VERSION = '1.0.0'
+ASSET_VERSION = '3'
 
 PORTALS = {
     'contractor': {
         'key': 'contractor', 'title': 'بوابة المقاول', 'short': 'المقاول',
-        'tagline': 'ارفع طلباتك وتابع اعتمادها لحظة بلحظة', 'icon': '🏗️',
+        'tagline': 'ارفع طلباتك وتابع اعتمادها لحظة بلحظة', 'icon': 'hardhat',
     },
     'consultant': {
         'key': 'consultant', 'title': 'بوابة الاستشاري', 'short': 'الاستشاري',
-        'tagline': 'راجع، قيّم، واعتمد بمستويات A · B · C · D', 'icon': '🧭',
+        'tagline': 'راجع، قيّم، واعتمد بمستويات A · B · C · D', 'icon': 'compass',
     },
     'waqf': {
         'key': 'waqf', 'title': 'بوابة الوقف', 'short': 'الوقف',
-        'tagline': 'الاعتماد النهائي للطلبات التي تستلزم قرار الوقف', 'icon': '🕌',
+        'tagline': 'الاعتماد النهائي للطلبات التي تستلزم قرار الوقف', 'icon': 'mosque',
     },
 }
 
