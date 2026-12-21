@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="phase_1" model="housing.mosque.phase">
+        <field name="name">مساجد الإسكان — المرحلة الأولى</field>
+        <field name="code">HSG-PH1</field>
+        <field name="sequence">1</field>
+        <field name="color">2</field>
+    </record>
+    <record id="phase_2" model="housing.mosque.phase">
+        <field name="name">مساجد الإسكان — المرحلة الثانية</field>
+        <field name="code">HSG-PH2</field>
+        <field name="sequence">2</field>
+        <field name="color">3</field>
+    </record>
+    <record id="phase_3" model="housing.mosque.phase">
+        <field name="name">مساجد الإسكان — المرحلة الثالثة</field>
+        <field name="code">HSG-PH3</field>
+        <field name="sequence">3</field>
+        <field name="color">4</field>
+    </record>
+    <record id="phase_4" model="housing.mosque.phase">
+        <field name="name">مساجد الإسكان — المرحلة الرابعة</field>
+        <field name="code">HSG-PH4</field>
+        <field name="sequence">4</field>
+        <field name="color">5</field>
+    </record>
+    <record id="mosque_01" model="housing.mosque">
+        <field name="name">جامع الملك عبدالله - الباحة - العقيق</field>
+        <field name="code">HSG-01</field>
+        <field name="phase_id" ref="phase_1"/>
+        <field name="location">الباحة - العقيق</field>
+    </record>
+    <record id="mosque_02" model="housing.mosque">
+        <field name="name">جامع الملك عبدالله - الديحمة</field>
+        <field name="code">HSG-02</field>
+        <field name="phase_id" ref="phase_1"/>
+        <field name="location">الديحمة</field>
+    </record>
+    <record id="mosque_03" model="housing.mosque">
+        <field name="name">مسجد الملك عبدالله - الديحمة</field>
+        <field name="code">HSG-03</field>
+        <field name="phase_id" ref="phase_1"/>
+        <field name="location">الديحمة</field>
+    </record>
+    <record id="mosque_04" model="housing.mosque">
+        <field name="name">مسجد الملك عبدالله - الريث - جازان</field>
+        <field name="code">HSG-04</field>
+        <field name="phase_id" ref="phase_1"/>
+        <field name="location">الريث - جازان</field>
+    </record>
+    <record id="mosque_05" model="housing.mosque">
+        <field name="name">مسجد الملك عبدالله - بارق - عسير</field>
+        <field name="code">HSG-05</field>
+        <field name="phase_id" ref="phase_1"/>
+        <field name="location">بارق - عسير</field>
+    </record>
+    <record id="mosque_06" model="housing.mosque">
+        <field name="name">مسجد الملك عبدالله - وادي الحياة</field>
+        <field name="code">HSG-06</field>
+        <field name="phase_id" ref="phase_1"/>
+        <field name="location">وادي الحياة</field>
+    </record>
+    <record id="mosque_07" model="housing.mosque">
+        <field name="name">مسجد الملك عبدالله - شرورة</field>
+        <field name="code">HSG-07</field>
+        <field name="phase_id" ref="phase_1"/>
+        <field name="location">شرورة</field>
+    </record>
+    <record id="mosque_08" model="housing.mosque">
+        <field name="name">جامع الملك عبدالعزيز - الغزالة</field>
+        <field name="code">HSG-08</field>
+        <field name="phase_id" ref="phase_2"/>
+        <field name="location">الغزالة</field>
+    </record>
+    <record id="mosque_09" model="housing.mosque">
+        <field name="name">مسجد الملك عبدالله - الغزالة</field>
+        <field name="code">HSG-09</field>
+        <field name="phase_id" ref="phase_2"/>
+        <field name="location">الغزالة</field>
+    </record>
+    <record id="mosque_10" model="housing.mosque">
+        <field name="name">مسجد الملك عبدالله - الشنان - حائل</field>
+        <field name="code">HSG-10</field>
+        <field name="phase_id" ref="phase_2"/>
+        <field name="location">الشنان - حائل</field>
+    </record>
+    <record id="mosque_11" model="housing.mosque">
+        <field name="name">جامع الملك عبدالله - البكيرية - القصيم</field>
+        <field name="code">HSG-11</field>
+        <field name="phase_id" ref="phase_2"/>
+        <field name="location">البكيرية - القصيم</field>
+    </record>
+    <record id="mosque_12" model="housing.mosque">
+        <field name="name">جامع الملك عبدالله - سكاكا</field>
+        <field name="code">HSG-12</field>
+        <field name="phase_id" ref="phase_2"/>
+        <field name="location">سكاكا</field>
+    </record>
+    <record id="mosque_13" model="housing.mosque">
+        <field name="name">جامع الملك عبدالعزيز - رفحاء</field>
+        <field name="code">HSG-13</field>
+        <field name="phase_id" ref="phase_2"/>
+        <field name="location">رفحاء</field>
+    </record>
+    <record id="mosque_14" model="housing.mosque">
+        <field name="name">جامع الملك عبدالعزيز - عرعر</field>
+        <field name="code">HSG-14</field>
+        <field name="phase_id" ref="phase_2"/>
+        <field name="location">عرعر</field>
+    </record>
+    <record id="mosque_15" model="housing.mosque">
+        <field name="name">جامع الملك عبدالله - القريات</field>
+        <field name="code">HSG-15</field>
+        <field name="phase_id" ref="phase_2"/>
+        <field name="location">القريات</field>
+    </record>
+    <record id="mosque_16" model="housing.mosque">
+        <field name="name">جامع الملك 2 - الاحساء - الطرف</field>
+        <field name="code">HSG-16</field>
+        <field name="phase_id" ref="phase_3"/>
+        <field name="location">الاحساء - الطرف</field>
+    </record>
+    <record id="mosque_17" model="housing.mosque">
+        <field name="name">جامع الملك عبدالعزيز - الاحساء - الطرف</field>
+        <field name="code">HSG-17</field>
+        <field name="phase_id" ref="phase_3"/>
+        <field name="location">الاحساء - الطرف</field>
+    </record>
+    <record id="mosque_18" model="housing.mosque">
+        <field name="name">مسجد الملك عبدالله - الجرن - الأحساء</field>
+        <field name="code">HSG-18</field>
+        <field name="phase_id" ref="phase_3"/>
+        <field name="location">الجرن - الأحساء</field>
+    </record>
+    <record id="mosque_19" model="housing.mosque">
+        <field name="name">جامع الملك عبدالله - الافلاج</field>
+        <field name="code">HSG-19</field>
+        <field name="phase_id" ref="phase_3"/>
+        <field name="location">الافلاج</field>
+    </record>
+    <record id="mosque_20" model="housing.mosque">
+        <field name="name">جامع الملك عبدالله - نمار - الرياض</field>
+        <field name="code">HSG-20</field>
+        <field name="phase_id" ref="phase_3"/>
+        <field name="location">نمار - الرياض</field>
+    </record>
+    <record id="mosque_21" model="housing.mosque">
+        <field name="name">جامع الملك عبدالعزيز - النباه</field>
+        <field name="code">HSG-21</field>
+        <field name="phase_id" ref="phase_4"/>
+        <field name="location">النباه</field>
+    </record>
+    <record id="mosque_22" model="housing.mosque">
+        <field name="name">مسجد الملك عبدالله - الغالة - الليث</field>
+        <field name="code">HSG-22</field>
+        <field name="phase_id" ref="phase_4"/>
+        <field name="location">الغالة - الليث</field>
+    </record>
+    <record id="mosque_23" model="housing.mosque">
+        <field name="name">مسجد الملك عبدالله - النباه</field>
+        <field name="code">HSG-23</field>
+        <field name="phase_id" ref="phase_4"/>
+        <field name="location">النباه</field>
+    </record>
+    <record id="mosque_24" model="housing.mosque">
+        <field name="name">جامع الملك عبدالله بثول</field>
+        <field name="code">HSG-24</field>
+        <field name="phase_id" ref="phase_4"/>
+    </record>
+    <record id="mosque_25" model="housing.mosque">
+        <field name="name">مسجد الملك عبدالله - املج</field>
+        <field name="code">HSG-25</field>
+        <field name="phase_id" ref="phase_4"/>
+        <field name="location">املج</field>
+    </record>
+</odoo>

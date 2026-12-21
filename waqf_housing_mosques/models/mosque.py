@@ -1,27 +1,23 @@
-# -*- coding: utf-8 -*-
 from odoo import fields, models
 
 
-class MosquePackage(models.Model):
-    _inherit = 'mosque.package'
+class HousingMosque(models.Model):
+    _name = 'housing.mosque'
+    _description = 'مسجد إسكان'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
+    _order = 'code, id'
 
-    # مراحل مساجد الإسكان قيم مستقلة (h1..h4) حتى لا تختلط بالمراحل 1-4 الحالية
-    phase = fields.Selection(
-        selection_add=[
-            ('h1', 'الإسكان — المرحلة الأولى'),
-            ('h2', 'الإسكان — المرحلة الثانية'),
-            ('h3', 'الإسكان — المرحلة الثالثة'),
-            ('h4', 'الإسكان — المرحلة الرابعة'),
-        ],
-        ondelete={'h1': 'cascade', 'h2': 'cascade', 'h3': 'cascade', 'h4': 'cascade'},
-    )
+    name = fields.Char('اسم المسجد', required=True, tracking=True)
+    code = fields.Char('الرمز', required=True, tracking=True)
+    phase_id = fields.Many2one('housing.mosque.phase', 'المرحلة', required=True,
+                               ondelete='restrict', tracking=True, index=True)
+    location = fields.Char('الموقع')
+    latitude = fields.Float('خط العرض', digits=(10, 7))
+    longitude = fields.Float('خط الطول', digits=(10, 7))
+    state = fields.Selection([('draft', 'جديد'), ('in_progress', 'قيد التنفيذ'),
+                              ('done', 'منجز'), ('hold', 'متوقف')],
+                             string='الحالة', default='draft', tracking=True)
+    note = fields.Text('ملاحظات')
+    active = fields.Boolean(default=True)
 
-
-class MosqueMosque(models.Model):
-    _inherit = 'mosque.mosque'
-
-    # الموقع الجغرافي لمساجد الإسكان مكتوب في اسم المسجد/الحي
-    city = fields.Selection(
-        selection_add=[('housing', 'مساجد الإسكان')],
-        ondelete={'housing': 'cascade'},
-    )
+    _code_uniq = models.Constraint('unique(code)', 'رمز المسجد مستخدم مسبقاً.')

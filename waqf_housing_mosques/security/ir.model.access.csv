@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_phase_user,phase user,model_housing_mosque_phase,group_housing_user,1,0,0,0
+access_phase_manager,phase manager,model_housing_mosque_phase,group_housing_manager,1,1,1,1
+access_mosque_user,mosque user,model_housing_mosque,group_housing_user,1,1,0,0
+access_mosque_manager,mosque manager,model_housing_mosque,group_housing_manager,1,1,1,1

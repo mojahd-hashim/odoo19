@@ -1,20 +1,26 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'مساجد الإسكان',
-    'version': '19.0.1.0.0',
+    'version': '19.0.2.0.0',
     'category': 'Project',
-    'summary': 'إضافة 4 مراحل و25 مسجداً (مساجد الإسكان) دون المساس بالمراحل والمساجد الحالية',
+    'summary': 'مشروع مساجد الإسكان: مراحل ومساجد مستقلة عن مشروع التأهيل',
     'description': """
-        بيانات فقط: مراحل (حزم) ومساجد جديدة لمساجد الإسكان فوق waqf_mosque_rehab.
-        - 4 حزم جديدة بقيم مرحلة مستقلة (الإسكان — المرحلة الأولى … الرابعة)
-        - 25 مسجداً بأسمائها حسب الكشف المعتمد، بأكواد HSG-01 … HSG-25
-        - لا تعديل ولا حذف لأي سجل موجود، والبيانات noupdate
+        موديول مستقل لمساجد الإسكان:
+        - نموذج مراحل خاص (housing.mosque.phase) ومساجد خاصة (housing.mosque) بعلاقة Many2one
+        - لا يعتمد على موديولات التأهيل ولا يغيّر مراحلها أو مساجدها
+        - صلاحيات خاصة (مستخدم/مدير) فلا يراه إلا المضافون لمجموعات الإسكان
+        - المراحل الأربع والمساجد الـ 25 كبيانات ديمو
     """,
     'author': 'Kawaqf IT',
     'website': 'https://www.kawaqf.org',
-    'depends': ['waqf_mosque_rehab'],
-    'data': ['data/housing_mosques_data.xml'],
+    'depends': ['base', 'mail'],
+    'data': [
+        'security/security.xml',
+        'security/ir.model.access.csv',
+        'views/views.xml',
+    ],
+    'demo': ['demo/housing_demo.xml'],
     'installable': True,
-    'application': False,
+    'application': True,
     'license': 'LGPL-3',
 }

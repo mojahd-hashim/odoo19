@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- المراحل -->
+    <record id="view_phase_list" model="ir.ui.view">
+        <field name="name">housing.mosque.phase.list</field>
+        <field name="model">housing.mosque.phase</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="date_start" optional="show"/>
+                <field name="date_end" optional="show"/>
+                <field name="mosque_count"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_phase_form" model="ir.ui.view">
+        <field name="name">housing.mosque.phase.form</field>
+        <field name="model">housing.mosque.phase</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_mosques" type="object" class="oe_stat_button" icon="fa-building" title="المساجد">
+                            <field name="mosque_count" widget="statinfo" string="مسجد"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="مؤرشف" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="mosque_ids" context="{'default_phase_id': id}">
+                        <list editable="bottom">
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="location"/>
+                            <field name="state"/>
+                        </list>
+                    </field>
+                    <field name="note" placeholder="ملاحظات..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_phase" model="ir.actions.act_window">
+        <field name="name">مراحل مساجد الإسكان</field>
+        <field name="res_model">housing.mosque.phase</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- المساجد -->
+    <record id="view_mosque_list" model="ir.ui.view">
+        <field name="name">housing.mosque.list</field>
+        <field name="model">housing.mosque</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="phase_id"/>
+                <field name="location"/>
+                <field name="state" widget="badge" decoration-info="state == 'in_progress'" decoration-success="state == 'done'" decoration-warning="state == 'hold'"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_mosque_form" model="ir.ui.view">
+        <field name="name">housing.mosque.form</field>
+        <field name="model">housing.mosque</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="مؤرشف" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="اسم المسجد"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="phase_id"/>
+                            <field name="location"/>
+                        </group>
+                        <group>
+                            <field name="latitude"/>
+                            <field name="longitude"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="ملاحظات..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_mosque_search" model="ir.ui.view">
+        <field name="name">housing.mosque.search</field>
+        <field name="model">housing.mosque</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="location"/>
+                <field name="phase_id"/>
+                <filter name="archived" string="مؤرشف" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="by_phase" string="المرحلة" context="{'group_by': 'phase_id'}"/>
+                    <filter name="by_state" string="الحالة" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_mosque" model="ir.actions.act_window">
+        <field name="name">مساجد الإسكان</field>
+        <field name="res_model">housing.mosque</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_by_phase': 1}</field>
+    </record>
+
+    <!-- القوائم: تظهر لمجموعات الإسكان فقط -->
+    <menuitem id="menu_root" name="مساجد الإسكان" web_icon="waqf_housing_mosques,static/description/icon.png"
+              groups="group_housing_user" sequence="60"/>
+    <menuitem id="menu_mosques" name="المساجد" parent="menu_root" action="action_mosque" sequence="10"/>
+    <menuitem id="menu_config" name="الإعدادات" parent="menu_root" sequence="90" groups="group_housing_manager"/>
+    <menuitem id="menu_phases" name="المراحل" parent="menu_config" action="action_phase" sequence="10"/>
+</odoo>
