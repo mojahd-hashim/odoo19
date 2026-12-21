@@ -176,7 +176,7 @@
                         <!-- 3) المرفقات -->
                         <div class="wp-card wp-up" style="--i:4">
                             <h3>③ المرفقات</h3>
-                            <div class="wp-drop" data-max-mb="25" data-exts="">
+                            <div class="wp-drop" data-max-mb="100" data-exts="">
                                 <div class="ic"><svg class="wp-i" aria-hidden="true"><use href="#wi-paperclip"/></svg></div>
                                 <b>اسحب الملفات هنا أو اضغط للاختيار</b>
                                 <span class="wp-muted wp-sm">يمكنك إضافة المزيد من الملفات لاحقاً قبل الإرسال</span>

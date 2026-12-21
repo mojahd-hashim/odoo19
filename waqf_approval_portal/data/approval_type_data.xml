@@ -86,7 +86,7 @@
             <field name="color">#3C5A99</field>
             <field name="require_waqf_approval" eval="False"/>
             <field name="sla_days">7</field>
-            <field name="max_file_mb">50</field>
+            <field name="max_file_mb">100</field>
             <field name="allowed_ext">pdf,dwg,dxf,jpg,png</field>
         </record>
         <record id="wap_type_doc_asbuilt" model="wap.approval.type">
@@ -98,7 +98,7 @@
             <field name="color">#3C5A99</field>
             <field name="require_waqf_approval" eval="True"/>
             <field name="sla_days">7</field>
-            <field name="max_file_mb">50</field>
+            <field name="max_file_mb">100</field>
             <field name="allowed_ext">pdf,dwg,dxf,jpg,png</field>
         </record>
         <record id="wap_type_doc_warranty" model="wap.approval.type">

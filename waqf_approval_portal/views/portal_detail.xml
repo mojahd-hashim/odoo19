@@ -150,30 +150,63 @@
 
                         <!-- ── المحادثة ── -->
                         <t t-elif="tab == 'chat'">
-                            <div class="wp-chat">
+                            <div class="wp-chat wp-chat-box" id="wp-chat-box">
+                                <t t-set="prev_day" t-value="False"/>
                                 <t t-foreach="thread" t-as="l">
+                                    <t t-set="day" t-value="l.create_date and l.create_date.strftime('%Y-%m-%d')"/>
+                                    <div class="wp-day" t-if="day != prev_day"><span t-out="l.create_date" t-options="{'widget': 'date'}"/></div>
+                                    <t t-set="prev_day" t-value="day"/>
                                     <div t-if="l.kind == 'event'" class="wp-evt">
-                                        <t t-out="l.body"/>
-                                        <small><t t-out="l.create_date" t-options="{'widget': 'datetime'}"/></small>
+                                        <svg class="wp-i" aria-hidden="true"><use href="#wi-info"/></svg>
+                                        <span t-out="l.body"/>
+                                        <small t-out="l.create_date" t-options="{'widget': 'datetime', 'format': 'hh:mm a'}"/>
                                     </div>
-                                    <div t-else="" t-attf-class="wp-msg #{'me' if l.role == portal else ''}">
+                                    <div t-else="" t-attf-class="wp-msg #{'me' if l.author_id == me else ''}">
                                         <div t-attf-class="av #{l.role}" t-out="(l.author_id.name or '?')[:1]"/>
                                         <div class="wp-bub">
-                                            <div class="who"><b t-out="l.author_id.name"/><span t-out="ROLE_AR.get(l.role)"/>
-                                                <span><t t-out="l.create_date" t-options="{'widget': 'datetime'}"/></span></div>
-                                            <div class="txt" t-out="l.body"/>
+                                            <div class="who">
+                                                <b t-out="l.author_id.name"/>
+                                                <span t-attf-class="wp-role #{l.role}" t-out="ROLE_AR.get(l.role)"/>
+                                            </div>
+                                            <div class="txt" t-if="l.body != '📎 مرفقات' or not l.file_ids" t-out="l.body"/>
+                                            <div class="wp-chat-files" t-if="l.file_ids">
+                                                <a t-foreach="l.file_ids" t-as="f" class="wp-chat-file"
+                                                   t-attf-href="/wap/file/#{f.id}?inline=1" target="_blank">
+                                                    <svg class="wp-i" aria-hidden="true"><use href="#wi-paperclip"/></svg>
+                                                    <span class="n" t-out="f.name"/>
+                                                    <small t-out="f.file_size_human"/>
+                                                </a>
+                                            </div>
+                                            <div class="when">
+                                                <svg class="wp-i" aria-hidden="true"><use href="#wi-clock"/></svg>
+                                                <t t-out="l.create_date" t-options="{'widget': 'datetime', 'format': 'dd/MM/yyyy hh:mm a'}"/>
+                                            </div>
                                         </div>
                                     </div>
                                 </t>
                                 <div class="wp-empty" t-if="not thread"><div class="ic"><svg class="wp-i" aria-hidden="true"><use href="#wi-chat"/></svg></div><b>لا توجد رسائل بعد</b></div>
                             </div>
-                            <form class="wp-compose" method="post" t-attf-action="/wap/request/#{rec.id}/message" data-nodouble="1">
+                            <form class="wp-composer" method="post" enctype="multipart/form-data"
+                                  t-attf-action="/wap/request/#{rec.id}/message" data-nodouble="1">
                                 <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                 <input type="hidden" name="portal" t-att-value="portal"/>
-                                <textarea class="wp-textarea" name="body" required="required" maxlength="4000" style="min-height:80px"
-                                          placeholder="اكتب رسالة ظاهرة للمقاول والاستشاري..."></textarea>
-                                <div><button class="wp-btn primary" type="submit"><svg class="wp-i" aria-hidden="true"><use href="#wi-send"/></svg> إرسال الرسالة</button></div>
+                                <div class="wp-composer-files" id="wp-chat-picked"/>
+                                <div class="wp-composer-row">
+                                    <label class="wp-attach" title="إرفاق ملف">
+                                        <svg class="wp-i" aria-hidden="true"><use href="#wi-paperclip"/></svg>
+                                        <input type="file" name="files" multiple="multiple" hidden="hidden"
+                                               onchange="var b=document.getElementById('wp-chat-picked');b.innerHTML='';Array.prototype.forEach.call(this.files,function(f){var s=document.createElement('span');s.className='wp-pick';s.textContent='📎 '+f.name;b.appendChild(s);});"/>
+                                    </label>
+                                    <textarea class="wp-textarea" name="body" maxlength="4000" rows="1"
+                                              placeholder="اكتب رسالة ظاهرة للمقاول والاستشاري..."></textarea>
+                                    <button class="wp-btn primary wp-send" type="submit" title="إرسال">
+                                        <svg class="wp-i" aria-hidden="true"><use href="#wi-send"/></svg> إرسال
+                                    </button>
+                                </div>
                             </form>
+                            <script>
+                                (function () { var c = document.getElementById('wp-chat-box'); if (c) { c.scrollTop = c.scrollHeight; } })();
+                            </script>
                         </t>
 
                         <!-- ── ملاحظات داخلية ── -->

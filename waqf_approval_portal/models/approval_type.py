@@ -59,7 +59,7 @@ class WapApprovalType(models.Model):
 
     # ── المرفقات ─────────────────────────────────────────────────
     min_files = fields.Integer(string='الحد الأدنى للمرفقات', default=1)
-    max_file_mb = fields.Integer(string='أقصى حجم للملف (MB)', default=25)
+    max_file_mb = fields.Integer(string='أقصى حجم للملف (MB)', default=100)
     allowed_ext = fields.Char(
         string='الامتدادات المسموحة',
         help='مفصولة بفاصلة مثل: pdf,dwg,jpg,png — اتركها فارغة للسماح بكل الامتدادات الآمنة.')

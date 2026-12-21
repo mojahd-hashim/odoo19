@@ -149,10 +149,10 @@ class WapRequest(models.Model):
                 ], limit=1)
             rec.contractor_party_id = party
 
-    @api.depends('file_ids')
+    @api.depends('file_ids', 'file_ids.log_id')
     def _compute_file_count(self):
         for rec in self:
-            rec.file_count = len(rec.file_ids)
+            rec.file_count = len(rec.file_ids.filtered(lambda f: not f.log_id))
 
     def _compute_message_total(self):
         for rec in self:
@@ -334,14 +334,16 @@ class WapRequest(models.Model):
         self.ensure_one()
         return self.revision + 1 if self.state == 'returned' else self.revision
 
-    def add_file(self, filename, content, note='', role=None):
-        """يضيف مرفقاً. role: contractor | consultant | waqf"""
+    def add_file(self, filename, content, note='', role=None, log=None):
+        """يضيف مرفقاً. role: contractor | consultant | waqf
+        log: رسالة محادثة يُربط بها المرفق (لا يخضع لقيود مراحل الرفع)."""
         self.ensure_one()
         role = self._resolve_role(role)
-        if role == 'contractor' and self.state not in EDITABLE_STATES:
-            raise UserError(_('لا يمكن رفع ملفات في هذه المرحلة.'))
-        if role != 'contractor' and self.state not in OPEN_STATES:
-            raise UserError(_('يمكن للمراجع رفع ملفات أثناء المراجعة فقط.'))
+        if not log:
+            if role == 'contractor' and self.state not in EDITABLE_STATES:
+                raise UserError(_('لا يمكن رفع ملفات في هذه المرحلة.'))
+            if role != 'contractor' and self.state not in OPEN_STATES:
+                raise UserError(_('يمكن للمراجع رفع ملفات أثناء المراجعة فقط.'))
         if not content:
             raise UserError(_('الملف فارغ.'))
         filename = clean_filename(filename)
@@ -351,8 +353,9 @@ class WapRequest(models.Model):
             'datas': base64.b64encode(content),
             'note': (note or '').strip()[:250],
             'side': role,
-            'revision': self._upload_revision() if role == 'contractor' else self.revision,
+            'revision': self.revision if log or role != 'contractor' else self._upload_revision(),
             'user_id': self.env.user.id,
+            'log_id': log.id if log else False,
         })
 
     def remove_file(self, file_rec):
@@ -368,7 +371,8 @@ class WapRequest(models.Model):
         file_rec.sudo().unlink()
 
     def _contractor_files(self, revision):
-        return self.file_ids.filtered(lambda f: f.side == 'contractor' and f.revision == revision)
+        return self.file_ids.filtered(
+            lambda f: f.side == 'contractor' and f.revision == revision and not f.log_id)
 
     # ══════════════════════════════════════════════════════════════
     # مسار الاعتماد
@@ -510,19 +514,25 @@ class WapRequest(models.Model):
                 rec._contractor_users() | rec._party_users('consultant'),
                 _('قرار الوقف: %s') % labels[decision], body.replace('\n', '<br/>'))
 
-    def action_post_message(self, body, internal=False, role=None):
-        """رسالة ظاهرة للجميع، أو ملاحظة داخلية (للاستشاري والوقف فقط)."""
+    def action_post_message(self, body, internal=False, role=None, files=None):
+        """رسالة ظاهرة للجميع، أو ملاحظة داخلية (للاستشاري والوقف فقط).
+        files: قائمة (اسم الملف، المحتوى) تُرفق بالرسالة."""
         self.ensure_one()
         role = self._resolve_role(role)
         body = (body or '').strip()
-        if not body:
-            raise UserError(_('اكتب نص الرسالة.'))
+        files = [(n, c) for n, c in (files or []) if n and c]
+        if files and internal:
+            raise UserError(_('المرفقات متاحة في المحادثة فقط.'))
+        if not body and not files:
+            raise UserError(_('اكتب نص الرسالة أو أرفق ملفاً.'))
         if len(body) > 4000:
             raise UserError(_('الرسالة طويلة جداً (الحد 4000 حرف).'))
         if internal and role == 'contractor':
             raise AccessError(_('الملاحظات الداخلية غير متاحة للمقاول.'))
-        log = self._log('note' if internal else 'message', body,
+        log = self._log('note' if internal else 'message', body or _('📎 مرفقات'),
                         visibility='internal' if internal else 'all', role=role)
+        for name, content in files:
+            self.add_file(name, content, role=role, log=log)
         if not internal:
             if role == 'contractor':
                 targets = self._party_users('consultant')
@@ -530,7 +540,8 @@ class WapRequest(models.Model):
                     targets |= self._waqf_users()
             else:
                 targets = self._contractor_users()
-            self._notify_users(targets, _('رسالة جديدة'), body.replace('\n', '<br/>'))
+            self._notify_users(targets, _('رسالة جديدة'),
+                               (body or _('📎 مرفقات')).replace('\n', '<br/>'))
         return log
 
     # ══════════════════════════════════════════════════════════════
@@ -731,6 +742,8 @@ class WapRequestFile(models.Model):
         string='الجهة', required=True, default='contractor')
     note = fields.Char(string='ملاحظة')
     user_id = fields.Many2one('res.users', string='رفعه', default=lambda s: s.env.user)
+    log_id = fields.Many2one('wap.request.log', string='رسالة المحادثة',
+                             ondelete='cascade', index=True)
     ext = fields.Char(compute='_compute_ext')
 
     @api.depends('file_size')
@@ -798,3 +811,4 @@ class WapRequestLog(models.Model):
     author_id = fields.Many2one('res.users', string='الكاتب', default=lambda s: s.env.user)
     body = fields.Text(string='النص', required=True)
     revision = fields.Integer(string='المراجعة', default=0)
+    file_ids = fields.One2many('wap.request.file', 'log_id', string='المرفقات')

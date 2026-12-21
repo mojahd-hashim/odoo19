@@ -24,7 +24,7 @@ _logger = logging.getLogger(__name__)
 PAGE_SIZE = 15
 MAX_FILES_PER_UPLOAD = 15
 INLINE_MIMES = ('image/png', 'image/jpeg', 'image/gif', 'image/webp', 'application/pdf')
-ASSET_VERSION = '5'
+ASSET_VERSION = '6'
 
 PORTALS = {
     'contractor': {
@@ -392,13 +392,13 @@ class WapPortal(http.Controller):
             (portal != 'contractor' and rec.state in OPEN_STATES))
         deletable = set()
         if portal == 'contractor' and rec.state in EDITABLE_STATES:
-            for f in rec.file_ids:
+            for f in rec.file_ids.filtered(lambda x: not x.log_id):
                 if f.side == 'contractor' and f.revision == up_rev and \
                         (f.user_id == user or is_admin):
                     deletable.add(f.id)
 
         by_rev = {}
-        for f in rec.file_ids.sorted(lambda x: (-x.revision, x.id)):
+        for f in rec.file_ids.filtered(lambda x: not x.log_id).sorted(lambda x: (-x.revision, x.id)):
             by_rev.setdefault(f.revision, []).append(f)
         files_by_rev = sorted(by_rev.items(), key=lambda kv: -kv[0])
 
@@ -505,9 +505,13 @@ class WapPortal(http.Controller):
     def message(self, rid, **post):
         portal = self._portal_arg(post)
         internal = post.get('internal') == '1'
+        files = [(f.filename, f.read())
+                 for f in request.httprequest.files.getlist('files')[:MAX_FILES_PER_UPLOAD]
+                 if f and f.filename]
         return self._act(
             rid, portal, _('تمت إضافة الملاحظة.') if internal else _('تم إرسال الرسالة.'),
-            lambda rec: rec.action_post_message(post.get('body'), internal=internal, role=portal),
+            lambda rec: rec.action_post_message(post.get('body'), internal=internal,
+                                                role=portal, files=files),
             tab='notes' if internal else 'chat')
 
     @http.route('/wap/request/<int:rid>/grade', type='http', auth='user', methods=['POST'])
