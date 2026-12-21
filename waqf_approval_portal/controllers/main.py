@@ -24,7 +24,7 @@ _logger = logging.getLogger(__name__)
 PAGE_SIZE = 15
 MAX_FILES_PER_UPLOAD = 15
 INLINE_MIMES = ('image/png', 'image/jpeg', 'image/gif', 'image/webp', 'application/pdf')
-ASSET_VERSION = '4'
+ASSET_VERSION = '5'
 
 PORTALS = {
     'contractor': {

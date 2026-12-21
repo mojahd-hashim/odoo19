@@ -70,7 +70,6 @@
                     <div class="wp-kicker">بوابة المقاول · <t t-out="mosque_count"/> مسجد مكلّف</div>
                     <h1>أهلاً <t t-out="(me.name or '').split(' ')[0]"/></h1>
                     <p t-if="queue_total">لديك <b><t t-out="queue_total"/></b> طلب يحتاج إجراءً منك — مسودات لم تُرسل أو طلبات أعادها المراجع للتعديل.</p>
-                    <p t-else="">كل شيء على ما يرام. ارفع طلب اعتماد جديد أو تابع حالة طلباتك الجارية.</p>
                 </div>
                 <div class="wp-hero-cta">
                     <a class="wp-btn accent lg" href="/wap/contractor/new"><svg class="wp-i" aria-hidden="true"><use href="#wi-plus"/></svg> طلب اعتماد جديد</a>
