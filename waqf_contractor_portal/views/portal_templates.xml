@@ -3224,20 +3224,48 @@
                                         <div class="cp-form-group" style="margin-bottom:0">
                                             <label class="cp-label">
                                                 <span>*</span>
-                                                صور إثبات الإنجاز
+                                                صور أو ملفات PDF لإثبات الإنجاز
                                             </label>
                                             <div class="cp-photo-drop-zone">
                                                 <label style="cursor:pointer">
                                                     <span class="cp-action-btn cp-action-ghost"
-                                                          style="font-size:12px;padding:6px 14px">اختر صور الإنجاز
+                                                          style="font-size:12px;padding:6px 14px">اختر الصور أو PDF
                                                     </span>
                                                     <input type="file"
                                                            t-att-name="wo.state == 'rework' and 'rework_photos' or 'delivery_photos'"
-                                                           multiple="multiple" accept="image/*" style="display:none"
-                                                           onchange="previewPhotos(this,'delivery-previews')"/>
+                                                           multiple="multiple" accept="image/*,application/pdf" style="display:none"
+                                                           onchange="cpPreviewFiles(this,'delivery-previews')"/>
                                                 </label>
                                             </div>
-                                            <div id="delivery-previews" class="cp-photo-preview-grid"/>
+                                            <div id="delivery-previews" class="cp-photo-preview-grid"
+                                                 style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"/>
+                                            <script>
+                                                window.cpPreviewFiles = window.cpPreviewFiles || function (input, boxId) {
+                                                    var box = document.getElementById(boxId);
+                                                    if (!box) { return; }
+                                                    box.innerHTML = '';
+                                                    Array.prototype.forEach.call(input.files || [], function (f) {
+                                                        var item = document.createElement('div');
+                                                        item.style.cssText = 'width:88px;font-size:10px;text-align:center;color:var(--text2);word-break:break-all';
+                                                        if (f.type &amp;&amp; f.type.indexOf('image/') === 0) {
+                                                            var img = document.createElement('img');
+                                                            img.src = URL.createObjectURL(f);
+                                                            img.style.cssText = 'width:88px;height:66px;object-fit:cover;border-radius:8px;border:1px solid var(--border);display:block';
+                                                            item.appendChild(img);
+                                                        } else {
+                                                            var ic = document.createElement('div');
+                                                            ic.textContent = 'PDF';
+                                                            ic.style.cssText = 'width:88px;height:66px;border-radius:8px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--red);background:var(--surface2)';
+                                                            item.appendChild(ic);
+                                                        }
+                                                        var nm = document.createElement('div');
+                                                        nm.textContent = f.name;
+                                                        nm.style.marginTop = '4px';
+                                                        item.appendChild(nm);
+                                                        box.appendChild(item);
+                                                    });
+                                                };
+                                            </script>
                                         </div>
                                         <button type="submit" class="cp-action-btn cp-action-primary"
                                                 style="width:100%;justify-content:center;margin-top:16px">

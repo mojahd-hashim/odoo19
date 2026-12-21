@@ -1312,29 +1312,33 @@ class ContractorPortal(http.Controller):
         if not wo.exists() or wo.state != 'rework':
             return request.redirect('/contractor/work-orders')
 
-        notes = post.get('rework_notes', '').strip()
+        # النموذج يرسل الحقل باسم delivery_notes؛ نقبل الاسمين
+        notes = (post.get('rework_notes') or post.get('delivery_notes') or '').strip()
+
+        files = request.httprequest.files.getlist('rework_photos')
+        att_ids = []
+        for f in files:
+            if f and f.filename:
+                att = request.env['ir.attachment'].sudo().create({
+                    'name': f.filename,
+                    'datas': base64.b64encode(f.read()),
+                    'res_model': 'contractor.work.order',
+                    'res_id': wo.id,
+                    'mimetype': f.content_type,
+                    'public': True,
+                })
+                att_ids.append(att.id)
+        if att_ids:
+            # تظهر في مرفقات أمر العمل ويراها الاستشاري عند التقييم
+            wo.write({'delivery_photo_ids': [(4, i) for i in att_ids]})
 
         # أحدّث آخر سجل rework
         last_rework = wo.rework_log_ids.sorted('date', reverse=True)[:1]
         if last_rework:
-            files = request.httprequest.files.getlist('rework_photos')
-            att_ids = []
-            for f in files:
-                if f and f.filename:
-                    att = request.env['ir.attachment'].sudo().create({
-                        'name': f.filename,
-                        'datas': base64.b64encode(f.read()),
-                        'res_model': 'contractor.work.order.rework',
-                        'res_id': last_rework.id,
-                        'mimetype': f.content_type,
-                        'public': True,
-                    })
-                    att_ids.append(att.id)
-            last_rework.write({
-                'resolved': True,
-                'resolved_date': date.today(),
-                'photo_ids': [(4, i) for i in att_ids],
-            })
+            vals = {'resolved': True, 'resolved_date': date.today()}
+            if att_ids:
+                vals['photo_ids'] = [(4, i) for i in att_ids]
+            last_rework.write(vals)
 
         # إرسال التسليم مجدداً
         if notes:
