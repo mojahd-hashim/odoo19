@@ -60,7 +60,6 @@
                                 <a href="/wap/contractor/new" t-att-class="'on' if nav == 'new' else ''"><svg class="wp-i" aria-hidden="true"><use href="#wi-plus"/></svg> طلب جديد</a>
                             </nav>
                             <div class="wp-user">
-                                <t t-call="waqf_approval_portal.wap_switcher"/>
                                 <span class="wp-av" t-out="(me.name or '?')[:1]"/>
                                 <div><span t-out="me.name"/><small>مقاول</small></div>
                                 <a class="wp-out" href="/web/session/logout?redirect=/wap">خروج</a>
@@ -98,7 +97,6 @@
                                 <div><span t-out="me.name"/><small t-out="P['short']"/></div>
                             </div>
                             <div class="wp-row-flex wp-wrap">
-                                <t t-call="waqf_approval_portal.wap_switcher"/>
                                 <a class="wp-out" style="padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.3);font-size:12.5px" href="/web/session/logout?redirect=/wap">خروج</a>
                             </div>
                         </div>
