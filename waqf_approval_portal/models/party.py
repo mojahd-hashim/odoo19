@@ -56,26 +56,44 @@ class WapParty(models.Model):
             if rec.active and not rec.all_mosques and not rec.mosque_ids:
                 raise ValidationError(_('حدّد مسجداً واحداً على الأقل أو فعّل «كل المساجد».'))
 
-    # ── منح مجموعة الدور تلقائياً ──────────────────────────────
-    def _grant_role_groups(self):
-        for rec in self:
-            xmlid = GROUP_BY_ROLE.get(rec.role)
-            if not xmlid or not rec.user_ids:
-                continue
+    # ── مزامنة مجموعات الأدوار مع الجهات ────────────────────────
+    # الجهة هي مصدر الدور: المستخدم في مجموعة المقاول فقط إن كان ضمن جهة
+    # مقاول نشطة، وكذلك الاستشاري. أي مستخدم يُزال من الجهة أو تتغير جهته
+    # تُسحب منه المجموعة، فلا يدخل بوابة لا تخصه (مثل مستخدم منسوخ).
+    @api.model
+    def _sync_role_groups(self, users):
+        users = users.exists()
+        if not users:
+            return
+        Party = self.sudo().with_context(active_test=True)
+        for role, xmlid in GROUP_BY_ROLE.items():
             group = self.env.ref(xmlid, raise_if_not_found=False)
-            if group:
-                group.sudo().write({'user_ids': [(4, uid) for uid in rec.user_ids.ids]})
+            if not group:
+                continue
+            members = Party.search([('role', '=', role)]).mapped('user_ids')
+            add = (users & members) - group.sudo().user_ids
+            remove = (users - members) & group.sudo().user_ids
+            cmds = [(4, u.id) for u in add] + [(3, u.id) for u in remove]
+            if cmds:
+                group.sudo().write({'user_ids': cmds})
 
     @api.model_create_multi
     def create(self, vals_list):
         records = super().create(vals_list)
-        records._grant_role_groups()
+        self._sync_role_groups(records.mapped('user_ids'))
         return records
 
     def write(self, vals):
+        before = self.mapped('user_ids')
         res = super().write(vals)
-        if {'user_ids', 'role'} & set(vals):
-            self._grant_role_groups()
+        if {'user_ids', 'role', 'active'} & set(vals):
+            self._sync_role_groups(before | self.mapped('user_ids'))
+        return res
+
+    def unlink(self):
+        users = self.mapped('user_ids')
+        res = super().unlink()
+        self._sync_role_groups(users)
         return res
 
     def action_view_mosques(self):
@@ -113,11 +131,22 @@ class ResUsers(models.Model):
                 user.wap_mosque_ids = parties.mapped('mosque_ids')
 
     def _wap_roles(self):
-        """الأدوار الفعلية للمستخدم داخل بوابة الاعتمادات."""
+        """الأدوار الفعلية للمستخدم داخل بوابة الاعتمادات.
+
+        المقاول/الاستشاري: يلزم وجود المجموعة **و** الانتماء لجهة نشطة بالدور نفسه،
+        حتى لا يدخل مستخدم منسوخ أو ممنوح مجموعة يدوياً بوابة الطرف الآخر.
+        """
         self.ensure_one()
         is_admin = self.has_group('base.group_system')
+        party_roles = set(self.sudo().wap_party_ids.filtered('active').mapped('role'))
+
+        def has(role):
+            if not self.has_group(GROUP_BY_ROLE[role]):
+                return False
+            return role in party_roles or (is_admin and not party_roles)
+
         return {
-            'contractor': self.has_group('waqf_approval_portal.group_wap_contractor'),
-            'consultant': self.has_group('waqf_approval_portal.group_wap_consultant'),
+            'contractor': has('contractor'),
+            'consultant': has('consultant'),
             'waqf': is_admin or self.has_group('waqf_approval_portal.group_wap_waqf'),
         }
