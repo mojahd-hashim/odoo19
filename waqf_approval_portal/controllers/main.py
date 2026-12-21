@@ -96,7 +96,7 @@ class WapPortal(http.Controller):
     def _user_mosques():
         user = request.env.user
         if user.has_group('base.group_system') and not user.sudo().wap_party_ids:
-            return request.env['mosque.mosque'].sudo().search([])
+            return request.env['housing.mosque'].sudo().search([])
         return user.sudo().wap_mosque_ids
 
     @staticmethod

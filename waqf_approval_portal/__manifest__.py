@@ -16,7 +16,7 @@
 * سجل محادثات وملاحظات داخلية ومرفقات لكل طلب.
 * لوحة متابعة مصنّفة حسب نوع الاعتماد لكل بوابة.
     """,
-    'version': '19.0.1.1.0',
+    'version': '19.0.2.0.0',
     'category': 'Project',
     'author': 'Kawaqf IT',
     'website': 'https://www.kawaqf.org',
@@ -25,7 +25,7 @@
         'base',
         'mail',
         'portal',
-        'waqf_mosque_rehab',   # مصدر بيانات المساجد فقط (قراءة)
+        'waqf_housing_mosques',   # مساجد الإسكان ومراحلها
     ],
     'data': [
         'security/security.xml',

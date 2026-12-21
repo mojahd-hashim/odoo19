@@ -30,7 +30,7 @@ class WapParty(models.Model):
         help='عند إضافة مستخدم تُمنح له مجموعة الدور المناسبة تلقائياً.')
     all_mosques = fields.Boolean(string='كل المساجد')
     mosque_ids = fields.Many2many(
-        'mosque.mosque', 'wap_party_mosque_rel', 'party_id', 'mosque_id',
+        'housing.mosque', 'wap_party_mosque_rel', 'party_id', 'mosque_id',
         string='المساجد المكلّف بها')
     active = fields.Boolean(default=True)
     notes = fields.Text(string='ملاحظات')
@@ -45,7 +45,7 @@ class WapParty(models.Model):
             rec.user_count = len(rec.user_ids)
             if rec.all_mosques:
                 if total is None:
-                    total = self.env['mosque.mosque'].sudo().search_count([])
+                    total = self.env['housing.mosque'].sudo().search_count([])
                 rec.mosque_count = total
             else:
                 rec.mosque_count = len(rec.mosque_ids)
@@ -84,7 +84,7 @@ class WapParty(models.Model):
         return {
             'type': 'ir.actions.act_window',
             'name': _('مساجد %s') % self.name,
-            'res_model': 'mosque.mosque',
+            'res_model': 'housing.mosque',
             'view_mode': 'list,form',
             'domain': domain,
         }
@@ -97,11 +97,11 @@ class ResUsers(models.Model):
         'wap.party', 'wap_party_user_rel', 'user_id', 'party_id',
         string='جهات بوابة الاعتمادات')
     wap_mosque_ids = fields.Many2many(
-        'mosque.mosque', string='مساجد بوابة الاعتمادات',
+        'housing.mosque', string='مساجد بوابة الاعتمادات',
         compute='_compute_wap_mosque_ids')
 
     def _compute_wap_mosque_ids(self):
-        Mosque = self.env['mosque.mosque'].sudo()
+        Mosque = self.env['housing.mosque'].sudo()
         all_mosques = None
         for user in self:
             parties = user.sudo().wap_party_ids.filtered('active')

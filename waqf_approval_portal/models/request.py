@@ -78,7 +78,7 @@ class WapRequest(models.Model):
         'wap.approval.type', string='العائلة', compute='_compute_family',
         store=True, index=True)
     mosque_id = fields.Many2one(
-        'mosque.mosque', string='المسجد', required=True, tracking=True,
+        'housing.mosque', string='المسجد', required=True, tracking=True,
         ondelete='restrict', index=True)
     reference = fields.Char(string='المرجع', help='رقم أمر العمل أو المستند المرتبط (اختياري)')
     description = fields.Text(string='وصف الطلب')
@@ -195,7 +195,7 @@ class WapRequest(models.Model):
         for vals in vals_list:
             t = Type.browse(vals.get('type_id'))
             if vals.get('name') in (None, False, _('جديد')):
-                seq = self.env['ir.sequence'].next_by_code('wap.request') or '00000'
+                seq = self.env['ir.sequence'].sudo().next_by_code('wap.request') or '00000'
                 vals['name'] = '%s-%s' % (t.code or 'REQ', seq)
             if 'needs_waqf' not in vals and t:
                 vals['needs_waqf'] = t.require_waqf_approval

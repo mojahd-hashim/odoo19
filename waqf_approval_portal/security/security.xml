@@ -106,7 +106,7 @@
     <!-- ── المساجد: قراءة المساجد المكلّف بها فقط (قاعدة إضافية لا تعدّل قواعد المديول الأصلي) ── -->
     <record id="rule_wap_mosque_scoped" model="ir.rule">
         <field name="name">المساجد: بوابة الاعتمادات — المكلّف بها فقط</field>
-        <field name="model_id" ref="waqf_mosque_rehab.model_mosque_mosque"/>
+        <field name="model_id" ref="waqf_housing_mosques.model_housing_mosque"/>
         <field name="groups" eval="[(4, ref('group_wap_contractor')), (4, ref('group_wap_consultant'))]"/>
         <field name="domain_force">[('id', 'in', user.wap_mosque_ids.ids)]</field>
         <field name="perm_write" eval="False"/>
@@ -116,7 +116,7 @@
 
     <record id="rule_wap_mosque_waqf" model="ir.rule">
         <field name="name">المساجد: بوابة الاعتمادات — الوقف يقرأ الكل</field>
-        <field name="model_id" ref="waqf_mosque_rehab.model_mosque_mosque"/>
+        <field name="model_id" ref="waqf_housing_mosques.model_housing_mosque"/>
         <field name="groups" eval="[(4, ref('group_wap_waqf'))]"/>
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="perm_write" eval="False"/>

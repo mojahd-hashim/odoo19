@@ -60,8 +60,8 @@
                                 <list>
                                     <field name="code"/>
                                     <field name="name"/>
-                                    <field name="package_id"/>
-                                    <field name="city"/>
+                                    <field name="phase_id"/>
+                                    <field name="location"/>
                                 </list>
                             </field>
                         </page>

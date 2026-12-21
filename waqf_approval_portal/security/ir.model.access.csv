@@ -19,11 +19,11 @@ access_wap_log_contractor,wap.request.log contractor,model_wap_request_log,group
 access_wap_log_consultant,wap.request.log consultant,model_wap_request_log,group_wap_consultant,1,0,1,0
 access_wap_log_waqf,wap.request.log waqf,model_wap_request_log,group_wap_waqf,1,1,1,0
 access_wap_log_admin,wap.request.log admin,model_wap_request_log,base.group_system,1,1,1,1
-access_wap_mosque_contractor,wap mosque read contractor,waqf_mosque_rehab.model_mosque_mosque,group_wap_contractor,1,0,0,0
-access_wap_mosque_consultant,wap mosque read consultant,waqf_mosque_rehab.model_mosque_mosque,group_wap_consultant,1,0,0,0
-access_wap_mosque_waqf,wap mosque read waqf,waqf_mosque_rehab.model_mosque_mosque,group_wap_waqf,1,0,0,0
-access_wap_package_contractor,wap package read contractor,waqf_mosque_rehab.model_mosque_package,group_wap_contractor,1,0,0,0
-access_wap_package_consultant,wap package read consultant,waqf_mosque_rehab.model_mosque_package,group_wap_consultant,1,0,0,0
-access_wap_package_waqf,wap package read waqf,waqf_mosque_rehab.model_mosque_package,group_wap_waqf,1,0,0,0
+access_wap_mosque_contractor,wap mosque read contractor,waqf_housing_mosques.model_housing_mosque,group_wap_contractor,1,0,0,0
+access_wap_mosque_consultant,wap mosque read consultant,waqf_housing_mosques.model_housing_mosque,group_wap_consultant,1,0,0,0
+access_wap_mosque_waqf,wap mosque read waqf,waqf_housing_mosques.model_housing_mosque,group_wap_waqf,1,0,0,0
+access_wap_phase_contractor,wap phase read contractor,waqf_housing_mosques.model_housing_mosque_phase,group_wap_contractor,1,0,0,0
+access_wap_phase_consultant,wap phase read consultant,waqf_housing_mosques.model_housing_mosque_phase,group_wap_consultant,1,0,0,0
+access_wap_phase_waqf,wap phase read waqf,waqf_housing_mosques.model_housing_mosque_phase,group_wap_waqf,1,0,0,0
 access_wap_decision_wizard_consultant,wap decision wizard consultant,model_wap_decision_wizard,group_wap_consultant,1,1,1,1
 access_wap_decision_wizard_waqf,wap decision wizard waqf,model_wap_decision_wizard,group_wap_waqf,1,1,1,1
