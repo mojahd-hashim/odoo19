@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<odoo>
+<odoo noupdate="1">
     <record id="phase_1" model="housing.mosque.phase">
         <field name="name">مساجد الإسكان — المرحلة الأولى</field>
         <field name="code">HSG-PH1</field>
