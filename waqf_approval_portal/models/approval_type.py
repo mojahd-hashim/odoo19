@@ -33,9 +33,9 @@ class WapApprovalType(models.Model):
     active = fields.Boolean(string='نشط', default=True)
 
     parent_id = fields.Many2one(
-        'wap.approval.type', string='العائلة', index=True,
+        'wap.approval.type', string='نوع الطلب', index=True,
         ondelete='restrict', domain="[('parent_id', '=', False)]",
-        help='اتركه فارغاً إذا كان هذا السجل عائلة (تصنيف رئيسي).')
+        help='اتركه فارغاً إذا كان هذا السجل نوع طلب رئيسي.')
     parent_path = fields.Char(index=True)
     child_ids = fields.One2many('wap.approval.type', 'parent_id', string='الأنواع')
     is_leaf = fields.Boolean(
@@ -122,11 +122,11 @@ class WapApprovalType(models.Model):
     def _check_two_levels(self):
         for rec in self:
             if rec.parent_id and rec.parent_id.parent_id:
-                raise ValidationError(_('مسموح بمستويين فقط: عائلة ثم نوع.'))
+                raise ValidationError(_('مسموح بمستويين فقط: نوع الطلب ثم نوع الاعتماد.'))
             if rec.parent_id and self.env['wap.request'].sudo().search_count(
                     [('type_id', '=', rec.parent_id.id)]):
                 raise ValidationError(_(
-                    'لا يمكن جعل «%s» عائلة لأن عليها طلبات مرفوعة.') % rec.parent_id.name)
+                    'لا يمكن جعل «%s» نوع طلب رئيسي لأن عليها طلبات مرفوعة.') % rec.parent_id.name)
 
     @api.constrains('color')
     def _check_color(self):

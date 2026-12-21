@@ -75,7 +75,7 @@ class WapRequest(models.Model):
         'wap.approval.type', string='نوع الاعتماد', required=True, tracking=True,
         domain="[('is_leaf', '=', True)]", ondelete='restrict', index=True)
     family_id = fields.Many2one(
-        'wap.approval.type', string='العائلة', compute='_compute_family',
+        'wap.approval.type', string='نوع الطلب', compute='_compute_family',
         store=True, index=True)
     mosque_id = fields.Many2one(
         'housing.mosque', string='المسجد', required=True, tracking=True,
@@ -187,7 +187,7 @@ class WapRequest(models.Model):
         for rec in self:
             t = rec.type_id
             if not t.is_leaf:
-                raise ValidationError(_('اختر نوع اعتماد محدداً وليس عائلة.'))
+                raise ValidationError(_('اختر نوع اعتماد محدداً وليس نوع طلب رئيسي.'))
 
     @api.model_create_multi
     def create(self, vals_list):

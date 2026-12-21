@@ -201,7 +201,7 @@
                 <separator/>
                 <separator/>
                 <filter name="archived" string="مؤرشف" domain="[('active', '=', False)]"/>
-                <filter name="g_family" string="العائلة" context="{'group_by': 'family_id'}"/>
+                <filter name="g_family" string="نوع الطلب" context="{'group_by': 'family_id'}"/>
                 <filter name="g_type" string="نوع الاعتماد" context="{'group_by': 'type_id'}"/>
                 <filter name="g_mosque" string="المسجد" context="{'group_by': 'mosque_id'}"/>
                 <filter name="g_state" string="الحالة" context="{'group_by': 'state'}"/>
